@@ -21,7 +21,7 @@ PICTURE: the chord chart itself, four bars a row, handwritten ink and typed chor
 COLOUR and TYPE: white paper, piano-black toolbar, one signal red for sections; the iPad's own Noteworthy hand for chords, system UI font. Works fully offline.
 LAYOUT: black toolbar on top, the chart full width, a chord keypad that slides up from the bottom.
 */
-:root{--chs:1;--bhs:1;color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--paper:light-dark(#ffffff,#181a20);--ink:light-dark(#111216,#eceef3);--pen:light-dark(#1b2a55,#cfe0ff);--soft:light-dark(#6b6f7a,#9aa0ad);--line:light-dark(#16171b,#d9dce3);--faint:light-dark(#e7e8ec,#2a2d35);--bar:#121317;--barInk:#f2f3f6;--red:#e5322d;--guide:light-dark(#b9bcc6,#4a4e5a);--redSoft:light-dark(#fde8e7,#3b1917)}
+:root{--chs:1;--bhs:1;color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--paper:light-dark(#ffffff,#000000);--ink:light-dark(#111216,#eceef3);--pen:light-dark(#1b2a55,#cfe0ff);--soft:light-dark(#6b6f7a,#9aa0ad);--line:light-dark(#16171b,#d9dce3);--faint:light-dark(#e7e8ec,#2a2d35);--bar:#121317;--barInk:#f2f3f6;--red:#e5322d;--guide:light-dark(#b9bcc6,#4a4e5a);--redSoft:light-dark(#fde8e7,#3b1917)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -195,7 +195,7 @@ body.t-type .bar{cursor:pointer}
   <button class="ib" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <span class="grow"></span>
     <div class="dpal" id="dpal" hidden>
-    <button class="sw" data-dc="#111111" style="background:#111" aria-label="Black pen" aria-pressed="true"></button>
+    <button class="sw" data-dc="#111111" style="background:linear-gradient(135deg,#111 50%,#fff 50%)" aria-label="Ink pen (white on black paper, black on white paper)" aria-pressed="true"></button>
     <button class="sw" data-dc="#ffffff" style="background:#fff" aria-label="White pen" aria-pressed="false"></button>
     <button class="sw" data-dc="#e5322d" style="background:#e5322d" aria-label="Red pen" aria-pressed="false"></button>
     <button class="sw" data-dc="#1f5bd6" style="background:#1f5bd6" aria-label="Blue pen" aria-pressed="false"></button>
@@ -417,7 +417,8 @@ function sizeCanvases(){fitAll();
   sizeOv();[...chart.children].forEach((el,i)=>{const c=el.querySelector('canvas'),w=el.clientWidth,h=el.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawBar(i)});
 }
 const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(chart);
-function penColor(){return getComputedStyle(document.body).getPropertyValue('--pen').trim()||'#1b2a55'}
+const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden;color:var(--pen)';document.body.appendChild(probe);
+function penColor(){return getComputedStyle(probe).color||'#1b2a55'}
 function strokeOn(g,s,W,H,col){
   const base=Math.max(1.3,H*0.026);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';g.lineJoin='round';
   if(s.length<=3){g.beginPath();g.arc(s[0]/1000*W,s[1]/1000*H,base*.6,0,7);g.fill();return}
@@ -490,8 +491,8 @@ function hint(){
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
 
 /* ---------- display settings ---------- */
-const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:true,v2:1,guides:true,side:true,dark:false};
-try{const o=JSON.parse(localStorage.getItem('scorepad.settings')||'{}');Object.assign(set,o);if(!o.v2){set.bold=true;set.v2=1}}catch(e){}
+const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:true,v2:1,v3:1,guides:true,side:true,dark:true};
+try{const o=JSON.parse(localStorage.getItem('scorepad.settings')||'{}');Object.assign(set,o);if(!o.v2){set.bold=true;set.v2=1}if(!o.v3){set.dark=true;set.v3=1}}catch(e){}
 function bodyCls(){document.body.className=`t-${tool}${finger?' fd':''}${set.bold?' bold':''}${set.guides!==false?' guides':''}${set.side!==false&&innerWidth>=700?' side':''}`}
 function applySet(){
   const r=document.documentElement.style;r.setProperty('--chs',set.size);r.setProperty('--bhs',Math.max(1,set.size*.85));
@@ -566,9 +567,9 @@ function geo(){
   return{W,pitch:pitch||100,dpr:Math.min(3,window.devicePixelRatio||1)};
 }
 function sizeOv(){const d=Math.min(3,window.devicePixelRatio||1),w=Math.round(ov.clientWidth*d),h=Math.round(ov.clientHeight*d);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}drawOv()}
-function dsColor(c){return c==='ink'?getComputedStyle(document.body).getPropertyValue('--ink').trim()||'#111':c}
+function dsColor(c){return c==='ink'?getComputedStyle(document.body).color||'#111':c}
 function paintDS(g,s,mapX,mapY,unit,inkCol){
-  const P=s.p;g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle=s.c==='ink'?inkCol:s.c;
+  const P=s.p;g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle=(s.c==='ink'||s.c==='#111111')?inkCol:s.c;
   if(s.h){g.globalAlpha=.38;g.lineWidth=[0,12,20,30][s.w]*unit;g.beginPath();g.moveTo(mapX(P[0]),mapY(P[1]));for(let k=3;k<P.length;k+=3)g.lineTo(mapX(P[k]),mapY(P[k+1]));if(P.length===3)g.lineTo(mapX(P[0])+.1,mapY(P[1]));g.stroke();g.globalAlpha=1;return}
   const base=[0,1.6,3.2,5.5][s.w]*unit;
   if(P.length<=3){g.beginPath();g.arc(mapX(P[0]),mapY(P[1]),base*.6,0,7);g.fill();return}
