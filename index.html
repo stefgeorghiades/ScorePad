@@ -45,6 +45,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .menu button:hover{background:var(--faint)}
 .menu hr{border:0;border-top:1px solid var(--faint);margin:4px 6px}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(3vw,12px) 40px}
+body.side main{padding-left:calc(96px + max(2vw,10px))}
+.sidep{display:none;position:fixed;left:0;top:var(--hh,56px);bottom:0;width:92px;z-index:15;background:var(--bg);border-right:1px solid var(--faint);padding:10px 8px;overflow-y:auto;flex-direction:column;gap:8px}
+body.side .sidep{display:flex}
+.sidep .sbar{font:700 15px/1.1 -apple-system,system-ui,sans-serif;text-align:center;color:var(--red)}
+.sidep label{font:600 12px/1.2 -apple-system,system-ui,sans-serif;color:var(--soft);display:flex;flex-direction:column;gap:3px}
+.sidep select{width:100%;height:40px;border:1px solid var(--faint);border-radius:8px;background:var(--paper);color:var(--ink);font:600 16px -apple-system,system-ui,sans-serif;padding:0 2px}
+.sbtn{width:100%;min-height:52px;border:1px solid var(--faint);border-radius:10px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 20px/1 -apple-system,system-ui,sans-serif;padding:4px 2px}
+.sbtn small{font:600 11px/1.1 -apple-system,system-ui,sans-serif;color:var(--soft)}
+.sbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.sbtn.on small{color:var(--paper)}
+.bar.cb::before{content:"";position:absolute;inset:-5px -3px;border:2px dashed var(--red);border-radius:6px;opacity:.55;pointer-events:none;z-index:1}
+.sc.wide{left:0!important;width:100%!important;z-index:5;background:light-dark(#2a5bd712,#ffffff12)!important}
+.sc::placeholder{color:var(--soft);font:600 13px -apple-system,system-ui,sans-serif}
 .sheet{max-width:1180px;margin:0 auto;background:var(--paper)}
 .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-bottom:22px}
 .head .l{font-size:15px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -93,6 +105,7 @@ body.t-text .nt:focus{border-bottom-color:var(--red);background:var(--redSoft)}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;flex:none;padding:0;box-shadow:inset 0 0 0 2px #ffffff40}
 .sw.hl{border-radius:8px;opacity:.75}
 .sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--red)}
+.sec.long{transform:none;left:-2px}
 .dsep{width:1px;height:28px;background:#ffffff30;margin:0 4px}
 .dpal .ib[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
 .mrow{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px}
@@ -103,7 +116,7 @@ body.t-text .nt:focus{border-bottom-color:var(--red);background:var(--redSoft)}
 .ch sup{font-size:.6em;vertical-align:.55em;margin-left:1px}
 .ch i{font-style:normal;font-size:.72em}
 .ch b{font-weight:inherit}
-.sec{position:absolute;left:-2px;top:-14px;transform:translateX(-50%);background:var(--red);color:#fff;font:600 13px/1 -apple-system,system-ui,sans-serif;padding:4px 6px;border-radius:5px;z-index:2;pointer-events:none}
+.sec{position:absolute;left:-2px;top:-14px;transform:translateX(-50%);white-space:nowrap;background:var(--red);color:#fff;font:600 13px/1 -apple-system,system-ui,sans-serif;padding:4px 6px;border-radius:5px;z-index:2;pointer-events:none}
 .dots{position:absolute;top:50%;width:5px;height:18px;transform:translateY(-50%);background:radial-gradient(circle,var(--line) 2.3px,transparent 2.8px) 0 0/5px 9px repeat-y;pointer-events:none}
 .dots.s{left:4px}.dots.e{right:4px}
 .num{position:absolute;left:4px;bottom:2px;font-size:11px;color:var(--soft);opacity:.0;pointer-events:none}
@@ -182,7 +195,8 @@ body.t-type .bar{cursor:pointer}
   <button class="ib" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <span class="grow"></span>
     <div class="dpal" id="dpal" hidden>
-    <button class="sw" data-dc="ink" style="background:#111" aria-label="Black pen" aria-pressed="true"></button>
+    <button class="sw" data-dc="#111111" style="background:#111" aria-label="Black pen" aria-pressed="true"></button>
+    <button class="sw" data-dc="#ffffff" style="background:#fff" aria-label="White pen" aria-pressed="false"></button>
     <button class="sw" data-dc="#e5322d" style="background:#e5322d" aria-label="Red pen" aria-pressed="false"></button>
     <button class="sw" data-dc="#1f5bd6" style="background:#1f5bd6" aria-label="Blue pen" aria-pressed="false"></button>
     <button class="sw" data-dc="#1d9a4c" style="background:#1d9a4c" aria-label="Green pen" aria-pressed="false"></button>
@@ -203,6 +217,8 @@ body.t-type .bar{cursor:pointer}
 </header>
 <div class="menu" id="menu" hidden>
   <div class="mrow"><span>Chord size</span><button class="ib" data-s="-1" aria-label="Smaller">A−</button><b id="sizeVal">100%</b><button class="ib" data-s="1" aria-label="Bigger">A+</button></div>
+  <div class="mrow"><span>Bar panel on the left</span><button class="ib" id="sideBtn" aria-pressed="true">On</button></div>
+  <div class="mrow"><span>Dark paper</span><button class="ib" id="darkBtn" aria-pressed="false">Off</button></div>
   <div class="mrow"><span>Beat marks in bars</span><button class="ib" id="guideBtn" aria-pressed="true">On</button></div>
   <div class="mrow"><span>Bold chords</span><button class="ib" id="boldBtn" aria-pressed="false" style="font-weight:800">B</button></div>
   <hr>
@@ -220,6 +236,15 @@ body.t-type .bar{cursor:pointer}
   <button data-m="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/></svg>Paste a song</button>
 </div>
 
+<aside class="sidep" id="side" aria-label="Bar settings">
+  <div class="sbar" id="sideBar">Bar 1</div>
+  <label>Time<select id="sTs"></select></label>
+  <button class="sbtn" data-sm="rs">‖:<small>Start repeat</small></button>
+  <button class="sbtn" data-sm="re">:‖<small>End repeat</small></button>
+  <button class="sbtn" data-sm="dbl">‖<small>Double bar</small></button>
+  <button class="sbtn" data-sm="fin">‖<small>Final bar</small></button>
+  <label>Section<select id="sSec"></select></label>
+</aside>
 <main id="main">
   <div class="note" id="note" hidden></div>
   <div class="sheet">
@@ -362,11 +387,11 @@ function chordsHTML(b,i){const fl=useFlats(),n=nbOf(i),L=norm(b,n),ts=TSA[i]&&TS
 function tight(b,i){const n=nbOf(i),L=norm(b,n);return n>=3&&L.some((x,k)=>k&&x.pos-L[k-1].pos===1)}
 function barInner(b,i){
   const n=nbOf(i),t=TSA[i]||{},ts=t.show?t.ts.split('/'):null;
-  return `<div class="ch${tight(b,i)?' t':''}">${chordsHTML(b,i)}</div>${ts?`<span class="tsg"${b.rs?' style="left:16px"':''}><span>${ts[0]}</span><span>${ts[1]}</span></span>`:''}${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.end?`<span class="endg" style="${b.sec?'padding-left:22px':''}">${b.end==='1'?'1.':'2.'}</span>`:''}${b.rx?`<span class="rx">×${b.rx}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span>`+
+  return `<div class="ch">${chordsHTML(b,i)}</div>${ts?`<span class="tsg"${b.rs?' style="left:16px"':''}><span>${ts[0]}</span><span>${ts[1]}</span></span>`:''}${b.sec?`<span class="sec${b.sec.length>2?' long':''}">${esc(b.sec)}</span>`:''}${b.end?`<span class="endg" style="${b.sec?'padding-left:22px':''}">${b.end==='1'?'1.':'2.'}</span>`:''}${b.rx?`<span class="rx">×${b.rx}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span>`+
   Array.from({length:n},(_,k)=>`<input class="sc" data-b="${k}" style="left:${k*100/n}%;width:${100/n}%" aria-label="Bar ${i+1} beat ${k+1}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">`).join('')+
   `<input class="nt" value="${esc(b.n||'')}" placeholder="Message…" aria-label="Message under bar ${i+1}" autocomplete="off" spellcheck="false" enterkeyhint="done">`;
 }
-const barCls=(b,i)=>`bar${b.rs?' rsb':''}${b.re?' reb':''}${b.dbl?' dbl':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
+const barCls=(b,i)=>`bar${i===cb?' cb':''}${b.rs?' rsb':''}${b.re?' reb':''}${b.dbl?' dbl':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
 function renderChart(){
   TSA=tsList();
   chart.innerHTML=song.bars.map((b,i)=>`<div class="${barCls(b,i)}" data-i="${i}" style="--nb:${nbOf(i)}"><canvas></canvas>${barInner(b,i)}</div>`).join('');
@@ -375,12 +400,19 @@ function renderChart(){
 function barEl(i){return chart.children[i]}
 function refreshBar(i){
   const el=barEl(i),b=song.bars[i];if(!el)return;
-  const keep=el.querySelector('canvas');renderChartBar(el,b,i);el.prepend(keep);
+  const keep=el.querySelector('canvas');renderChartBar(el,b,i);el.prepend(keep);fitBar(el);
 }
 function renderChartBar(el,b,i){
   el.className=barCls(b,i);el.style.setProperty('--nb',nbOf(i));el.innerHTML=barInner(b,i);
 }
-function sizeCanvases(){
+function fitBar(el){
+  const ch=el.querySelector('.ch');if(!ch)return;ch.style.fontSize='';const sp=[...ch.children];if(!sp.length)return;
+  const W=el.clientWidth;let sc=1;
+  sp.forEach((x,k)=>{const nx=k+1<sp.length?sp[k+1].offsetLeft:W-4,av=nx-x.offsetLeft-8,w=x.offsetWidth;if(w>av)sc=Math.min(sc,av/w)});
+  if(sc<1){const base=parseFloat(getComputedStyle(ch).fontSize);ch.style.fontSize=Math.max(17,Math.floor(base*sc))+'px'}
+}
+const fitAll=()=>[...chart.children].forEach(fitBar);
+function sizeCanvases(){fitAll();
   const dpr=Math.min(3,window.devicePixelRatio||1);
   sizeOv();[...chart.children].forEach((el,i)=>{const c=el.querySelector('canvas'),w=el.clientWidth,h=el.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawBar(i)});
 }
@@ -440,7 +472,7 @@ $('undoBtn').onclick=()=>{
   else if(u.t==='note'){song.bars[u.i].n=u.v;refreshBar(u.i)}
   if(u.t==='bar'){song.bars[u.i]=u.b;refreshBar(u.i)}
   if(u.t==='snap'||u.t==='bar')updatePad();
-  $('undoBtn').disabled=!undo.length;touch();
+  $('undoBtn').disabled=!undo.length;sideUI();touch();
 };
 const snap=()=>pushUndo({t:'snap',bars:JSON.parse(JSON.stringify(song.bars))});
 const snapBar=i=>pushUndo({t:'bar',i,b:JSON.parse(JSON.stringify(song.bars[i]))});
@@ -458,18 +490,22 @@ function hint(){
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
 
 /* ---------- display settings ---------- */
-const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:true,v2:1,guides:true};
+const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:true,v2:1,guides:true,side:true,dark:false};
 try{const o=JSON.parse(localStorage.getItem('scorepad.settings')||'{}');Object.assign(set,o);if(!o.v2){set.bold=true;set.v2=1}}catch(e){}
-function bodyCls(){document.body.className=`t-${tool}${finger?' fd':''}${set.bold?' bold':''}${set.guides!==false?' guides':''}`}
+function bodyCls(){document.body.className=`t-${tool}${finger?' fd':''}${set.bold?' bold':''}${set.guides!==false?' guides':''}${set.side!==false&&innerWidth>=700?' side':''}`}
 function applySet(){
   const r=document.documentElement.style;r.setProperty('--chs',set.size);r.setProperty('--bhs',Math.max(1,set.size*.85));
-  $('sizeVal').textContent=Math.round(set.size*100)+'%';$('boldBtn').classList.toggle('on',set.bold);$('boldBtn').setAttribute('aria-pressed',set.bold);$('guideBtn').textContent=set.guides!==false?'On':'Off';$('guideBtn').classList.toggle('on',set.guides!==false);bodyCls();
+  $('sizeVal').textContent=Math.round(set.size*100)+'%';$('boldBtn').classList.toggle('on',set.bold);$('boldBtn').setAttribute('aria-pressed',set.bold);$('guideBtn').textContent=set.guides!==false?'On':'Off';$('guideBtn').classList.toggle('on',set.guides!==false);
+  $('sideBtn').textContent=set.side!==false?'On':'Off';$('sideBtn').classList.toggle('on',set.side!==false);$('darkBtn').textContent=set.dark?'On':'Off';$('darkBtn').classList.toggle('on',!!set.dark);
+  document.documentElement.dataset.theme=set.dark?'dark':'light';bodyCls();if(chart.children.length){sizeCanvases()}
   try{localStorage.setItem('scorepad.settings',JSON.stringify(set))}catch(e){}
 }
 $('menu').addEventListener('click',e=>{
   const sb=e.target.closest('[data-s]');if(sb){e.stopPropagation();let k=SIZES.findIndex(v=>Math.abs(v-set.size)<.01);if(k<0)k=1;k=Math.max(0,Math.min(SIZES.length-1,k+ +sb.dataset.s));set.size=SIZES[k];applySet()}
   if(e.target.closest('#boldBtn')){e.stopPropagation();set.bold=!set.bold;applySet()}
   if(e.target.closest('#guideBtn')){e.stopPropagation();set.guides=set.guides===false;applySet()}
+  if(e.target.closest('#sideBtn')){e.stopPropagation();set.side=set.side===false;applySet()}
+  if(e.target.closest('#darkBtn')){e.stopPropagation();set.dark=!set.dark;applySet()}
 },true);
 
 /* ---------- Auto: Pencil handwriting -> typed chords (iPad Scribble, on-device) ---------- */
@@ -490,6 +526,7 @@ chart.addEventListener('focusin',e=>{const inp=e.target;if(!inp.classList||!inp.
   const bar=inp.closest('.bar'),i=+bar.dataset.i,k=+inp.dataset.b,x=norm(song.bars[i],nbOf(i)).find(x=>x.pos===k);
   inp.value=x?trChord(x.s,song.tr,useFlats()):'';inp.dataset.orig=inp.value;inp.classList.remove('bad');
   const sp=bar.querySelector(`.ch span[data-b="${k}"]`);if(sp)sp.classList.add('hid');
+  inp.classList.add('wide');inp.placeholder='Beat '+(k+1);setCB(i);
   try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}});
 function commitScribble(inp,final){
   clearTimeout(scT.get(inp));const bar=inp.closest('.bar');if(!bar||!inp.isConnected)return;
@@ -512,17 +549,17 @@ function commitScribble(inp,final){
 }
 chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.classList.remove('bad');clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp,false),1600))});
 chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc'))commitScribble(e.target,true)});
+chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc')){e.target.classList.remove('wide');e.target.placeholder='';commitScribble(e.target,true)}});
 
 /* ---------- Text: messages under bars ---------- */
 const noteStart=new WeakMap();
-chart.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('nt'))noteStart.set(e.target,e.target.value)});
+chart.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('nt')){noteStart.set(e.target,e.target.value);setCB(+e.target.closest('.bar').dataset.i)}});
 chart.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('nt'))return;song.bars[+t.closest('.bar').dataset.i].n=t.value.slice(0,200);touch()});
 chart.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('nt')&&noteStart.get(t)!==t.value)pushUndo({t:'note',i:+t.closest('.bar').dataset.i,v:noteStart.get(t)||''})});
 chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('nt')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 
 /* ---------- Draw: pens + highlighters over the chart ---------- */
-const ov=$('ov');let pen={c:'ink',h:false,w:2},dErase=false,dcur=null,ovRaf=0;
+const ov=$('ov');let pen={c:'#111111',h:false,w:2},dErase=false,dcur=null,ovRaf=0;
 function geo(){
   const W=chart.clientWidth,b0=barEl(0),b4=barEl(4);
   const pitch=b4?b4.offsetTop-b0.offsetTop:(b0?b0.offsetHeight+parseFloat(getComputedStyle(chart).rowGap||0):100);
@@ -575,6 +612,30 @@ $('dpal').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='dClr'&&(song.draw||[]).length)confirmDlg('Clear the drawing?','Chords, handwriting and messages stay. You can undo this.','Clear',()=>{pushUndo({t:'dsnap',d:song.draw.slice()});song.draw=[];drawOv();touch()});
   palMarks()};
 
+/* ---------- bar panel (left) ---------- */
+let cb=0;const SECS=['A','B','C','D','Intro','Verse','Chorus','Bridge','Solo','Outro','Coda'];
+$('sTs').innerHTML='<option value="">—</option>'+TSS.map(t=>`<option>${t}</option>`).join('');
+function setCB(i){if(i<0||i>=song.bars.length)return;const o=barEl(cb);if(o)o.classList.remove('cb');cb=i;const e=barEl(i);if(e)e.classList.add('cb');sideUI()}
+function sideUI(){
+  if(cb>=song.bars.length)cb=0;const b=song.bars[cb];if(!b)return;$('sideBar').textContent='Bar '+(cb+1);
+  $('sTs').value=b.ts||'';$('sTs').options[0].textContent=b.ts?'—':(TSA[cb]?TSA[cb].ts:'—');
+  document.querySelectorAll('[data-sm]').forEach(k=>k.classList.toggle('on',!!b[k.dataset.sm]));
+  const opts=SECS.slice();if(b.sec&&!opts.includes(b.sec))opts.push(b.sec);
+  $('sSec').innerHTML='<option value="">—</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option value="__c">Custom…</option>';$('sSec').value=b.sec||'';
+}
+function barChanged(full){if(full)renderChart();else refreshBar(cb);sideUI();if(sel===cb)updatePad();touch()}
+$('sTs').onchange=()=>{const b=song.bars[cb];snapBar(cb);b.ts=$('sTs').value;barChanged(true)};
+document.querySelectorAll('[data-sm]').forEach(k=>k.onclick=()=>{const b=song.bars[cb],m=k.dataset.sm;snapBar(cb);b[m]=!b[m];barChanged(false)});
+$('sSec').onchange=()=>{const b=song.bars[cb],v=$('sSec').value;
+  if(v==='__c'){openDlg(`<h2>Custom section</h2><p>Name for bar ${cb+1}, e.g. Pre-chorus, Vamp, Tag.</p><input id="csIn" maxlength="14" style="width:100%;height:48px;border:1px solid var(--faint);border-radius:10px;padding:0 12px;font-size:18px;background:var(--bg);color:var(--ink)"><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn primary" id="csOk">Use it</button></div>`);
+    $('csIn').value=b.sec&&!SECS.includes(b.sec)?b.sec:'';$('csIn').focus();$('csOk').onclick=()=>{const t=$('csIn').value.trim().slice(0,14);closeDlg();snapBar(cb);b.sec=t;barChanged(false)};$('dlg').querySelector('[data-close]').addEventListener('click',sideUI);return}
+  snapBar(cb);b.sec=v;barChanged(false)};
+// tap a bar (finger, or Pencil outside Draw) to make it the current bar
+{let tp=null;$('cw').addEventListener('pointerdown',e=>{tp={x:e.clientX,y:e.clientY,t:Date.now(),pt:e.pointerType}},true);
+ $('cw').addEventListener('pointerup',e=>{if(!tp)return;const q=tp;tp=null;if(Math.abs(e.clientX-q.x)+Math.abs(e.clientY-q.y)>10||Date.now()-q.t>600)return;if(tool==='draw'&&q.pt==='pen')return;
+   const i=[...chart.children].findIndex(el=>{const R=el.getBoundingClientRect();return e.clientX>=R.left&&e.clientX<=R.right&&e.clientY>=R.top-6&&e.clientY<=R.bottom+6});if(i>=0)setCB(i)},true)}
+new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');bodyCls()}).observe(document.querySelector('.top'));
+
 /* ---------- chord keypad ---------- */
 const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
 let ks={r:'',a:'',q:'',slash:false,b:'',ba:''},editAt=-1,selBeat=0;
@@ -621,19 +682,19 @@ $('padChips').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;cons
   if(!e.target.closest('.del')){$('chIn').value=trChord(x.s,song.tr,useFlats());ks={r:'',a:'',q:'',slash:false,b:'',ba:''};$('chIn').focus();toast('Editing beat '+(pos+1)+' — change it, then tap Add')}
   refreshBar(sel);updatePad();touch()};
 $('marks').onclick=e=>{
-  const t=e.target.closest('[data-mk]');if(!t||sel<0)return;const v=t.dataset.mk,b=song.bars[sel];snapBar(sel);
+  const t=e.target.closest('[data-mk]');if(!t||sel<0)return;setTimeout(sideUI);const v=t.dataset.mk,b=song.bars[sel];snapBar(sel);
   if(['rs','re','fin','dbl'].includes(v))b[v]=!b[v];
   else if(v[0]==='x')b.rx=b.rx==+v[1]?0:+v[1];
   else if(v==='e1'||v==='e2')b.end=b.end===v[1]?'':v[1];
   else{const s2=v==='In'?'Intro':v;b.sec=b.sec===s2?'':s2}
   refreshBar(sel);keyMarks();touch();
 };
-$('tsKeys').onclick=e=>{const t=e.target.closest('[data-ts]');if(!t||sel<0)return;const b=song.bars[sel];snapBar(sel);b.ts=b.ts===t.dataset.ts?'':t.dataset.ts;renderChart();selBeat=Math.min(selBeat,nbOf(sel)-1);updatePad();touch()};
+$('tsKeys').onclick=e=>{const t=e.target.closest('[data-ts]');if(!t||sel<0)return;setTimeout(sideUI);const b=song.bars[sel];snapBar(sel);b.ts=b.ts===t.dataset.ts?'':t.dataset.ts;renderChart();selBeat=Math.min(selBeat,nbOf(sel)-1);updatePad();touch()};
 $('padPrev').onclick=()=>{if(addChords()&&sel>0)select(sel-1)};
 $('padNext').onclick=()=>{if(addChords()){if(sel>=song.bars.length-1){song.bars.push(...blank(4));renderChart();touch()}select(sel+1)}};
 $('padDone').onclick=()=>{addChords();closePad()};
 function select(i){
-  const old=sel;sel=i;editAt=-1;{const n=nbOf(i),L=norm(song.bars[i],n);let f=0;while(L.some(x=>x.pos===f)&&f<n-1)f++;selBeat=f}if(old>=0&&barEl(old))barEl(old).classList.remove('sel');
+  const old=sel;sel=i;editAt=-1;setCB(i);{const n=nbOf(i),L=norm(song.bars[i],n);let f=0;while(L.some(x=>x.pos===f)&&f<n-1)f++;selBeat=f}if(old>=0&&barEl(old))barEl(old).classList.remove('sel');
   barEl(i).classList.add('sel');$('pad').hidden=false;$('main').style.paddingBottom=$('pad').offsetHeight+20+'px';
   updatePad();barEl(i).scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -651,7 +712,7 @@ $('timeSel').innerHTML=TSS.map(t=>`<option>${t}</option>`).join('');
 function loadSong(){
   undo=[];$('undoBtn').disabled=true;closePad();
   $('title').value=song.title;$('comp').value=song.comp||'';$('keySel').value=song.key;
-  $('timeSel').value=songTS();renderTransport();renderChart();hint();
+  $('timeSel').value=songTS();renderTransport();cb=0;renderChart();sideUI();hint();
 }
 function renderTransport(){
   $('keyVal').textContent=shownKey().replace(/^([A-G])b/,'$1♭').replace('#','♯')+(song.tr?' ('+(song.tr>0?'+':'')+song.tr+')':'');
@@ -737,9 +798,10 @@ function chartPicture(){
     if(b.rx){g.font='bold 24px -apple-system,system-ui,sans-serif';g.textAlign='right';g.fillText('×'+b.rx,x+cw-6,y-10)}
     const T=TSA[i],nb=nbOf(i),tsOn=T&&T.show;if(tsOn){const [a,d]=T.ts.split('/');g.font='800 '+Math.round(40*set.size)+'px -apple-system,system-ui,sans-serif';g.textAlign='center';const tx=x+(b.rs?44:28);g.fillText(a,tx,y+ch/2-4);g.fillText(d,tx,y+ch/2+36*set.size)}
     g.save();g.translate(x,y);g.beginPath();g.rect(0,0,cw,ch);g.clip();b.ink.forEach(s=>strokeOn(g,s,cw,ch,'#1b2a55'));g.restore();
-    if(b.sec){g.fillStyle='#e5322d';g.fillRect(x-22,y-30,44,30);g.fillStyle='#fff';g.font='bold 20px -apple-system,system-ui,sans-serif';g.textAlign='center';g.fillText(b.sec.slice(0,5),x,y-8)}
-    const Lc=norm(b,nb),tg=tight(b,i);g.fillStyle='#111';
-    Lc.forEach(({s:sym,pos})=>{const t=trChord(sym,song.tr,fl),m=t.match(/^([A-G][#b]?)(.*?)(\/[A-G][#b]?)?$/)||[t,t,'',''];const sz=(tg?38:56)*set.size,bw=set.bold?'bold ':'',lx=x+cw*pos/nb+(pos===0&&tsOn?58*set.size+(b.rs?16:0):(pos===0&&b.rs?26:10)),cy=y+ch/2+sz*.35;
+    if(b.sec){g.font='bold 20px -apple-system,system-ui,sans-serif';const sw=Math.max(44,g.measureText(b.sec).width+16),sx0=b.sec.length>2?x-2:x-sw/2;g.fillStyle='#e5322d';g.fillRect(sx0,y-30,sw,30);g.fillStyle='#fff';g.textAlign='center';g.fillText(b.sec,sx0+sw/2,y-8)}
+    const Lc=norm(b,nb);g.fillStyle='#111';const bw0=set.bold?'bold ':'';let fsc=1;
+    Lc.forEach(({s:sym,pos},k)=>{const st=58*set.size;g.font=bw0+st+'px '+hand;const w=g.measureText(trChord(sym,song.tr,fl)).width*.9;const lx0=cw*pos/nb+(pos===0&&tsOn?58*set.size+(b.rs?16:0):(pos===0&&b.rs?26:10)),nx=k+1<Lc.length?cw*Lc[k+1].pos/nb:cw-6;fsc=Math.min(fsc,(nx-lx0-10)/w)});fsc=Math.max(.5,Math.min(1,fsc));
+    Lc.forEach(({s:sym,pos})=>{const t=trChord(sym,song.tr,fl),m=t.match(/^([A-G][#b]?)(.*?)(\/[A-G][#b]?)?$/)||[t,t,'',''];const sz=56*set.size*fsc,bw=set.bold?'bold ':'',lx=x+cw*pos/nb+(pos===0&&tsOn?58*set.size+(b.rs?16:0):(pos===0&&b.rs?26:10)),cy=y+ch/2+sz*.35;
       let root=m[1].replace('b','♭').replace('#','♯'),q=(m[2]||'').replace(/^maj7/,'Δ7').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^mmaj7/,'m(Δ7)').replace(/^-/,'m').replace(/b/g,'♭').replace(/#/g,'♯'),bs=(m[3]||'').replace('b','♭').replace('#','♯');
       if(/^m(?!a|\()/.test(q)){root+='m';q=q.slice(1)}
       g.font=bw+sz+'px '+hand;const w1=g.measureText(root).width;g.font=bw+sz*.6+'px '+hand;const w2=g.measureText(q).width;g.font=bw+sz*.72+'px '+hand;const w3=g.measureText(bs).width;
