@@ -55,21 +55,35 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(3v
 .tp{display:inline-flex;align-items:center;border:1px solid var(--faint);border-radius:10px}.tp .ib{color:var(--ink);min-width:40px;height:40px}.tp b{min-width:44px;text-align:center;color:var(--ink)}
 .l select{border:1px solid var(--faint);background:var(--paper);border-radius:8px;height:36px;padding:0 6px;font-size:16px}
 .note{max-width:1180px;margin:0 auto 12px;background:var(--redSoft);border-radius:10px;padding:8px 12px;font-size:15px}
-.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(14px,2.2vw,26px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.bar{position:relative;height:calc(clamp(66px,10.5vw,118px)*var(--bhs));border-left:2px solid var(--line)}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(34px,4vw,44px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bar{position:relative;height:calc(clamp(74px,11.5vw,130px)*var(--bhs));border-left:2px solid var(--line)}
 .bar:nth-child(4n){border-right:2px solid var(--line)}
 .bar.rsb{border-left:5px solid var(--line)}
 .bar.reb{border-right:5px solid var(--line)}
 .bar.fin{border-right:6px double var(--line)}
 .bar canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
 body.fd .bar canvas{touch-action:none}
-.ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 6px;pointer-events:none;font-family:"Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-size:calc(clamp(22px,3.3vw,38px)*var(--chs));line-height:1;white-space:nowrap}
-.ch.n3,.ch.n4{font-size:calc(clamp(16px,2.3vw,27px)*var(--chs))}
-body.bold .ch{font-weight:700;-webkit-text-stroke:.03em currentColor}
+.ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 6px;pointer-events:none;font-family:"Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-size:calc(clamp(27px,4vw,46px)*var(--chs));line-height:1;white-space:nowrap}
+.ch.n3,.ch.n4{font-size:calc(clamp(19px,2.8vw,32px)*var(--chs))}
+body.bold .ch{font-weight:700;-webkit-text-stroke:.045em currentColor}
 .sc{display:none;position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border:0;border-radius:6px;background:transparent;color:var(--pen);font:28px "Noteworthy","Marker Felt",cursive;text-align:center;z-index:3;outline:none;-webkit-appearance:none}
 body.t-auto .sc{display:block}
 body.t-auto .sc:focus{background:light-dark(#2a5bd70d,#ffffff0d);box-shadow:inset 0 0 0 1.5px var(--pen)}
 .sc.bad{color:var(--red)}
+.cw{position:relative}
+#ov{position:absolute;left:-16px;top:-24px;width:calc(100% + 32px);height:calc(100% + 48px);pointer-events:none;z-index:6}
+body.t-draw #ov{pointer-events:auto;touch-action:pan-x pan-y}body.t-draw.fd #ov{touch-action:none}
+.nt{position:absolute;left:4px;right:4px;top:calc(100% + 3px);height:28px;border:0;border-bottom:1.5px dashed transparent;background:transparent;font:17px/1.2 -apple-system,system-ui,sans-serif;color:var(--ink);padding:0 4px;pointer-events:none;z-index:4;outline:none;border-radius:0}
+.nt::placeholder{color:transparent}
+body.t-text .nt{pointer-events:auto;border-bottom-color:var(--faint)}
+body.t-text .nt::placeholder{color:var(--soft);opacity:.6}
+body.t-text .nt:focus{border-bottom-color:var(--red);background:var(--redSoft)}
+.dpal{order:9;flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0 4px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;flex:none;padding:0;box-shadow:inset 0 0 0 2px #ffffff40}
+.sw.hl{border-radius:8px;opacity:.75}
+.sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--red)}
+.dsep{width:1px;height:28px;background:#ffffff30;margin:0 4px}
+.dpal .ib[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
 .mrow{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px}
 .mrow span{flex:1}
 .mrow .ib{color:var(--ink);border:1px solid var(--faint);min-width:40px;height:40px}
@@ -141,7 +155,7 @@ body.t-type .bar{cursor:pointer}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;max-width:90vw;text-align:center}
 [hidden]{display:none!important}
 @media (max-width:760px){.lbtxt{display:none}.brand{display:none}.head{grid-template-columns:1fr;justify-items:center}.title{grid-column:auto;width:100%}.comp{text-align:center}.head .l{justify-content:center}}
-@media (max-width:600px){.transport{gap:6px}.val{min-width:52px}.ch{font-size:calc(20px*var(--chs))}.ch.n3,.ch.n4{font-size:calc(14px*var(--chs))}}
+@media (max-width:600px){.transport{gap:6px}.val{min-width:52px}.ch{font-size:calc(24px*var(--chs))}.ch.n3,.ch.n4{font-size:calc(16px*var(--chs))}}
 </style>
 </head>
 <body class="t-write">
@@ -153,10 +167,30 @@ body.t-type .bar{cursor:pointer}
     <button data-tool="auto" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20l3-1 8-8-2-2-8 8-1 3z"/><path d="M14 20l3.5-9 3.5 9M15.3 17h4.4"/></svg><span class="lbtxt">Auto</span></button>
     <button data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/></svg><span class="lbtxt">Erase</span></button>
     <button data-tool="type" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span class="lbtxt">Type</span></button>
+    <button data-tool="text" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10"/></svg><span class="lbtxt">Text</span></button>
+    <button data-tool="draw" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.3-2-2.5-2H16a2 2 0 0 1-1.4-3.4l.2-.2C16 5 15 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/></svg><span class="lbtxt">Draw</span></button>
   </div>
   <button class="ib" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <span class="grow"></span>
-    <button class="ib" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    <div class="dpal" id="dpal" hidden>
+    <button class="sw" data-dc="ink" style="background:#111" aria-label="Black pen" aria-pressed="true"></button>
+    <button class="sw" data-dc="#e5322d" style="background:#e5322d" aria-label="Red pen" aria-pressed="false"></button>
+    <button class="sw" data-dc="#1f5bd6" style="background:#1f5bd6" aria-label="Blue pen" aria-pressed="false"></button>
+    <button class="sw" data-dc="#1d9a4c" style="background:#1d9a4c" aria-label="Green pen" aria-pressed="false"></button>
+    <span class="dsep"></span>
+    <button class="sw hl" data-hc="#ffd400" style="background:#ffd400" aria-label="Yellow highlighter" aria-pressed="false"></button>
+    <button class="sw hl" data-hc="#6ff06a" style="background:#6ff06a" aria-label="Green highlighter" aria-pressed="false"></button>
+    <button class="sw hl" data-hc="#ff7cc0" style="background:#ff7cc0" aria-label="Pink highlighter" aria-pressed="false"></button>
+    <button class="sw hl" data-hc="#6cd8ff" style="background:#6cd8ff" aria-label="Blue highlighter" aria-pressed="false"></button>
+    <span class="dsep"></span>
+    <button class="ib" data-dw="1" aria-pressed="false" aria-label="Thin"><svg viewBox="0 0 24 24"><path d="M4 12h16" style="stroke-width:1.5"/></svg></button>
+    <button class="ib" data-dw="2" aria-pressed="true" aria-label="Medium"><svg viewBox="0 0 24 24"><path d="M4 12h16" style="stroke-width:3.5"/></svg></button>
+    <button class="ib" data-dw="3" aria-pressed="false" aria-label="Thick"><svg viewBox="0 0 24 24"><path d="M4 12h16" style="stroke-width:6"/></svg></button>
+    <span class="dsep"></span>
+    <button class="ib" id="dEr" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/></svg><span class="lbtxt">Eraser</span></button>
+    <button class="ib" id="dClr"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbtxt">Clear drawing</span></button>
+  </div>
+  <button class="ib" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </header>
 <div class="menu" id="menu" hidden>
   <div class="mrow"><span>Chord size</span><button class="ib" data-s="-1" aria-label="Smaller">A−</button><b id="sizeVal">100%</b><button class="ib" data-s="1" aria-label="Bigger">A+</button></div>
@@ -188,7 +222,7 @@ body.t-type .bar{cursor:pointer}
       <input class="title" id="title" aria-label="Song title" autocomplete="off">
       <input class="comp" id="comp" aria-label="Composer" placeholder="Composer" autocomplete="off">
     </div>
-    <div class="chart" id="chart"></div>
+    <div class="cw" id="cw"><div class="chart" id="chart"></div><canvas id="ov"></canvas></div>
   </div>
   <div class="under">
     <span id="hint"></span>
@@ -280,7 +314,7 @@ function demo(){
   [['F7'],['Bb7'],['F7'],['Cm7','F7'],['Bb7'],['Bdim7'],['F7'],['D7'],['Gm7'],['C7'],['F7','D7'],['Gm7','C7']].forEach((c,i)=>s.bars[i].c=c);
   s.bars[0].sec='A';s.bars[12].sec='B';s.bars[15].fin=true;return s;
 }
-const newSong=()=>({id:uid(),title:'Untitled',comp:'',key:'C',style:'swing',tempo:120,time:4,tr:0,updated:Date.now(),bars:blank(32)});
+const newSong=()=>({id:uid(),title:'Untitled',comp:'',key:'C',style:'swing',tempo:120,time:4,tr:0,updated:Date.now(),bars:blank(32),draw:[]});
 let lib=[],song,tool='write',finger=false,sel=-1,undo=[];
 try{const raw=JSON.parse(localStorage.getItem('scorepad.offline')||'null');if(raw&&Array.isArray(raw.songs)&&raw.songs.length){lib=raw.songs;song=lib.find(s=>s.id===raw.cur)||lib[0]}}catch(e){}
 if(!song){song=demo();lib=[song]}
@@ -296,7 +330,7 @@ function saveNow(){
 const chart=$('chart');
 function chordsHTML(b){const fl=useFlats();return b.c.map(s=>`<span>${fmtChord(trChord(s,song.tr,fl))}</span>`).join('')}
 function renderChart(){
-  chart.innerHTML=song.bars.map((b,i)=>`<div class="bar${b.rs?' rsb':''}${b.re?' reb':''}${b.fin?' fin':''}${i===sel?' sel':''}" data-i="${i}"><canvas></canvas><div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span><input class="sc" aria-label="Write a chord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>`).join('');
+  chart.innerHTML=song.bars.map((b,i)=>`<div class="bar${b.rs?' rsb':''}${b.re?' reb':''}${b.fin?' fin':''}${i===sel?' sel':''}" data-i="${i}"><canvas></canvas><div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span><input class="sc" aria-label="Write a chord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><input class="nt" value="${esc(b.n||'')}" placeholder="Message…" aria-label="Message under bar ${i+1}" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>`).join('');
   sizeCanvases();
 }
 function barEl(i){return chart.children[i]}
@@ -306,11 +340,11 @@ function refreshBar(i){
 }
 function renderChartBar(el,b,i){
   el.className=`bar${b.rs?' rsb':''}${b.re?' reb':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
-  el.innerHTML=`<div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span><input class="sc" aria-label="Write a chord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">`;
+  el.innerHTML=`<div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span><input class="sc" aria-label="Write a chord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><input class="nt" value="${esc(b.n||'')}" placeholder="Message…" aria-label="Message under bar ${i+1}" autocomplete="off" spellcheck="false" enterkeyhint="done">`;
 }
 function sizeCanvases(){
   const dpr=Math.min(3,window.devicePixelRatio||1);
-  [...chart.children].forEach((el,i)=>{const c=el.querySelector('canvas'),w=el.clientWidth,h=el.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawBar(i)});
+  sizeOv();[...chart.children].forEach((el,i)=>{const c=el.querySelector('canvas'),w=el.clientWidth,h=el.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawBar(i)});
 }
 const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(chart);
 function penColor(){return getComputedStyle(document.body).getPropertyValue('--pen').trim()||'#1b2a55'}
@@ -327,11 +361,11 @@ function drawBar(i){
 
 /* ---------- pencil input ---------- */
 let cur=null;
-chart.addEventListener('touchstart',e=>{if(tool!=='type'&&tool!=='auto'&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
-chart.addEventListener('touchmove',e=>{if(cur&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+$('cw').addEventListener('touchstart',e=>{if(['write','erase','draw'].includes(tool)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+$('cw').addEventListener('touchmove',e=>{if((cur||dcur)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
 const canDraw=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(finger&&e.pointerType==='touch');
 chart.addEventListener('pointerdown',e=>{
-  if(tool==='type'||tool==='auto'||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;
+  if(!['write','erase'].includes(tool)||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;
   const i=+c.parentElement.dataset.i;e.preventDefault();c.setPointerCapture(e.pointerId);
   cur={i,c,id:e.pointerId,pts:[],erased:[],g:c.getContext('2d'),col:penColor()};addPt(e);
 });
@@ -362,6 +396,10 @@ $('undoBtn').onclick=()=>{
   if(u.t==='ink'){const ink=song.bars[u.i].ink,k=ink.lastIndexOf(u.s);if(k>=0)ink.splice(k,1);drawBar(u.i)}
   else if(u.t==='erase'){const ink=song.bars[u.i].ink;u.list.slice().reverse().forEach(x=>ink.splice(x.k,0,x.s));drawBar(u.i)}
   else if(u.t==='snap'){song.bars=u.bars;renderChart()}
+  else if(u.t==='draw'){const k=song.draw.lastIndexOf(u.s);if(k>=0)song.draw.splice(k,1);drawOv()}
+  else if(u.t==='derase'){u.list.slice().reverse().forEach(x=>song.draw.splice(x.k,0,x.s));drawOv()}
+  else if(u.t==='dsnap'){song.draw=u.d;drawOv()}
+  else if(u.t==='note'){song.bars[u.i].n=u.v;refreshBar(u.i)}
   if(u.t==='bar'){song.bars[u.i]=u.b;refreshBar(u.i)}
   if(u.t==='snap'||u.t==='bar')updatePad();
   $('undoBtn').disabled=!undo.length;touch();
@@ -373,17 +411,17 @@ const snapBar=i=>pushUndo({t:'bar',i,b:JSON.parse(JSON.stringify(song.bars[i]))}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function setTool(t){
   tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
-  bodyCls();if(t!=='type')closePad();hint();
+  bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type its chords.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Draw anywhere on the chart — circles, arrows, highlights. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type its chords.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
 
 /* ---------- display settings ---------- */
-const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:false};
-try{Object.assign(set,JSON.parse(localStorage.getItem('scorepad.settings')||'{}'))}catch(e){}
+const SIZES=[.8,1,1.2,1.45,1.75,2.1];let set={size:1,bold:true,v2:1};
+try{const o=JSON.parse(localStorage.getItem('scorepad.settings')||'{}');Object.assign(set,o);if(!o.v2){set.bold=true;set.v2=1}}catch(e){}
 function bodyCls(){document.body.className=`t-${tool}${finger?' fd':''}${set.bold?' bold':''}`}
 function applySet(){
   const r=document.documentElement.style;r.setProperty('--chs',set.size);r.setProperty('--bhs',Math.max(1,set.size*.85));
@@ -419,6 +457,64 @@ function commitScribble(inp){
 chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.classList.remove('bad');clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp),1400))});
 chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();commitScribble(e.target)}});
 chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc'))commitScribble(e.target)});
+
+/* ---------- Text: messages under bars ---------- */
+const noteStart=new WeakMap();
+chart.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('nt'))noteStart.set(e.target,e.target.value)});
+chart.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('nt'))return;song.bars[+t.closest('.bar').dataset.i].n=t.value.slice(0,200);touch()});
+chart.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('nt')&&noteStart.get(t)!==t.value)pushUndo({t:'note',i:+t.closest('.bar').dataset.i,v:noteStart.get(t)||''})});
+chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('nt')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+/* ---------- Draw: pens + highlighters over the chart ---------- */
+const ov=$('ov');let pen={c:'ink',h:false,w:2},dErase=false,dcur=null,ovRaf=0;
+function geo(){
+  const W=chart.clientWidth,b0=barEl(0),b4=barEl(4);
+  const pitch=b4?b4.offsetTop-b0.offsetTop:(b0?b0.offsetHeight+parseFloat(getComputedStyle(chart).rowGap||0):100);
+  return{W,pitch:pitch||100,dpr:Math.min(3,window.devicePixelRatio||1)};
+}
+function sizeOv(){const d=Math.min(3,window.devicePixelRatio||1),w=Math.round(ov.clientWidth*d),h=Math.round(ov.clientHeight*d);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}drawOv()}
+function dsColor(c){return c==='ink'?getComputedStyle(document.body).getPropertyValue('--ink').trim()||'#111':c}
+function paintDS(g,s,mapX,mapY,unit,inkCol){
+  const P=s.p;g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle=s.c==='ink'?inkCol:s.c;
+  if(s.h){g.globalAlpha=.38;g.lineWidth=[0,12,20,30][s.w]*unit;g.beginPath();g.moveTo(mapX(P[0]),mapY(P[1]));for(let k=3;k<P.length;k+=3)g.lineTo(mapX(P[k]),mapY(P[k+1]));if(P.length===3)g.lineTo(mapX(P[0])+.1,mapY(P[1]));g.stroke();g.globalAlpha=1;return}
+  const base=[0,1.6,3.2,5.5][s.w]*unit;
+  if(P.length<=3){g.beginPath();g.arc(mapX(P[0]),mapY(P[1]),base*.6,0,7);g.fill();return}
+  for(let k=3;k<P.length;k+=3){g.lineWidth=base*(.55+P[k+2]/100*.9);g.beginPath();g.moveTo(mapX(P[k-3]),mapY(P[k-2]));g.lineTo(mapX(P[k]),mapY(P[k+1]));g.stroke()}
+}
+function drawOv(){
+  const g=ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ov.width,ov.height);
+  if(!song||!chart.children.length)return;const G=geo(),d=G.dpr,ink=dsColor('ink');
+  const mx=x=>(x/1000*G.W+16)*d,my=y=>(y/1000*G.pitch+24)*d,unit=G.W/1000*d*1.6;
+  const all=(song.draw||[]).concat(dcur&&!dErase?[dcur.s]:[]);
+  all.filter(s=>s.h).forEach(s=>paintDS(g,s,mx,my,unit,ink));all.filter(s=>!s.h).forEach(s=>paintDS(g,s,mx,my,unit,ink));
+}
+const reqOv=()=>{if(!ovRaf)ovRaf=requestAnimationFrame(()=>{ovRaf=0;drawOv()})};
+function dPt(e){
+  const r=chart.getBoundingClientRect(),G=geo(),x=Math.round((e.clientX-r.left)/G.W*1000),y=Math.round((e.clientY-r.top)/G.pitch*1000);
+  if(dErase){const rx=16/G.W*1000,ry=16/G.pitch*1000;for(let k=song.draw.length-1;k>=0;k--){const s=song.draw[k];for(let j=0;j<s.p.length;j+=3)if(Math.abs(s.p[j]-x)<rx&&Math.abs(s.p[j+1]-y)<ry){dcur.erased.push({k,s});song.draw.splice(k,1);reqOv();break}}return}
+  const P=dcur.s.p,n=P.length;if(n&&Math.abs(P[n-3]-x)+Math.abs(P[n-2]-y)<2)return;
+  P.push(x,y,Math.round((e.pointerType==='pen'?(e.pressure||.4):.5)*100));reqOv();
+}
+ov.addEventListener('pointerdown',e=>{if(tool!=='draw'||!canDraw(e))return;e.preventDefault();ov.setPointerCapture(e.pointerId);if(!song.draw)song.draw=[];dcur={id:e.pointerId,s:{c:pen.c,h:pen.h,w:pen.w,p:[]},erased:[]};dPt(e)});
+ov.addEventListener('pointermove',e=>{if(!dcur||e.pointerId!==dcur.id)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (L.length?L:[e]))dPt(ev)});
+const dEnd=e=>{if(!dcur||e.pointerId!==dcur.id)return;
+  if(dErase){if(dcur.erased.length){pushUndo({t:'derase',list:dcur.erased});touch()}}
+  else if(dcur.s.p.length){song.draw.push(dcur.s);pushUndo({t:'draw',s:dcur.s});touch()}
+  dcur=null;drawOv()};
+ov.addEventListener('pointerup',dEnd);ov.addEventListener('pointercancel',dEnd);
+function palMarks(){
+  document.querySelectorAll('#dpal [data-dc]').forEach(b=>b.setAttribute('aria-pressed',!dErase&&!pen.h&&b.dataset.dc===pen.c));
+  document.querySelectorAll('#dpal [data-hc]').forEach(b=>b.setAttribute('aria-pressed',!dErase&&pen.h&&b.dataset.hc===pen.c));
+  document.querySelectorAll('#dpal [data-dw]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dw===pen.w));
+  $('dEr').setAttribute('aria-pressed',dErase);
+}
+$('dpal').onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.dc){pen.c=t.dataset.dc;pen.h=false;dErase=false}
+  if(t.dataset.hc){pen.c=t.dataset.hc;pen.h=true;dErase=false}
+  if(t.dataset.dw)pen.w=+t.dataset.dw;
+  if(t.id==='dEr')dErase=!dErase;
+  if(t.id==='dClr'&&(song.draw||[]).length)confirmDlg('Clear the drawing?','Chords, handwriting and messages stay. You can undo this.','Clear',()=>{pushUndo({t:'dsnap',d:song.draw.slice()});song.draw=[];drawOv();touch()});
+  palMarks()};
 
 /* ---------- chord keypad ---------- */
 const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
@@ -544,13 +640,13 @@ function download(name,blob){const u=URL.createObjectURL(blob),a=document.create
 const fname=ext=>(song.title||'Untitled').replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,60)+ext;
 function importSong(txt){
   const o=JSON.parse(txt),s=o.song||o;if(!Array.isArray(s.bars))throw 0;
-  const bars=s.bars.map(b=>({c:(b.c||[]).filter(x=>typeof x==='string'&&parseChord(x)).slice(0,4),ink:(b.ink||[]).filter(Array.isArray),sec:typeof b.sec==='string'?b.sec.slice(0,8):'',rs:!!b.rs,re:!!b.re,fin:!!b.fin}));
-  const n=Object.assign(newSong(),{title:String(s.title||'Untitled').slice(0,120),comp:String(s.comp||'').slice(0,120),key:KEYS.includes(s.key)?s.key:'C',time:s.time==3?3:4,tr:0,bars,id:uid(),updated:Date.now()});
+  const bars=s.bars.map(b=>({c:(b.c||[]).filter(x=>typeof x==='string'&&parseChord(x)).slice(0,4),ink:(b.ink||[]).filter(Array.isArray),n:typeof b.n==='string'?b.n.slice(0,200):'',sec:typeof b.sec==='string'?b.sec.slice(0,8):'',rs:!!b.rs,re:!!b.re,fin:!!b.fin}));
+  const n=Object.assign(newSong(),{title:String(s.title||'Untitled').slice(0,120),comp:String(s.comp||'').slice(0,120),key:KEYS.includes(s.key)?s.key:'C',time:s.time==3?3:4,tr:0,bars,draw:(Array.isArray(s.draw)?s.draw:[]).filter(d=>d&&Array.isArray(d.p)).map(d=>({c:typeof d.c==='string'&&/^(ink|#[0-9a-f]{6})$/i.test(d.c)?d.c:'ink',h:!!d.h,w:[1,2,3].includes(d.w)?d.w:2,p:d.p.filter(Number.isFinite)})),id:uid(),updated:Date.now()});
   lib.push(n);song=n;loadSong();saveNow();toast('Song added');
 }
 $('fileIn').onchange=()=>{const f=$('fileIn').files[0];if(!f)return;f.text().then(t=>{try{importSong(t)}catch(e){toast('That isn’t a ScorePad song file')}$('fileIn').value=''})};
 function chartPicture(){
-  const cols=4,W=1600,pad=70,cw=(W-pad*2)/cols,ch=Math.round(150*Math.max(1,set.size*.85)),gap=46,rows=Math.ceil(song.bars.length/cols),H=pad+150+rows*(ch+gap)+pad;
+  const cols=4,W=1600,pad=70,cw=(W-pad*2)/cols,ch=Math.round(150*Math.max(1,set.size*.85)),gap=62,rows=Math.ceil(song.bars.length/cols),H=pad+150+rows*(ch+gap)+pad;
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const hand='"Noteworthy","Marker Felt","Patrick Hand",cursive';
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textAlign='center';g.font='64px '+hand;g.fillText(song.title||'Untitled',W/2,pad+50);
@@ -569,13 +665,17 @@ function chartPicture(){
       g.font=bw+sz+'px '+hand;const w1=g.measureText(root).width;g.font=bw+sz*.6+'px '+hand;const w2=g.measureText(q).width;g.font=bw+sz*.72+'px '+hand;const w3=g.measureText(bs).width;
       let sx=cx-(w1+w2+w3)/2;g.textAlign='left';g.font=bw+sz+'px '+hand;g.fillText(root,sx,cy);sx+=w1;g.font=bw+sz*.6+'px '+hand;g.fillText(q,sx,cy-sz*.38);sx+=w2;g.font=bw+sz*.72+'px '+hand;g.fillText(bs,sx,cy)});
   });
+  g.textAlign='left';g.font='24px -apple-system,system-ui,sans-serif';g.fillStyle='#333';
+  song.bars.forEach((b,i)=>{if(b.n)g.fillText(b.n,pad+(i%cols)*cw+10,pad+150+Math.floor(i/cols)*(ch+gap)+ch+30,cw*1.9)});
+  const top=pad+150,pitch=ch+gap,cwAll=cols*cw;const dsAll=song.draw||[];
+  dsAll.filter(s=>s.h).concat(dsAll.filter(s=>!s.h)).forEach(s=>paintDS(g,s,x=>pad+x/1000*cwAll,y=>top+y/1000*pitch,cwAll/1000*1.6,'#111'));
   c.toBlob(bl=>download(fname('.png'),bl),'image/png');
 }
 
 window.addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
-applySet();loadSong();setTool('auto');
+applySet();palMarks();loadSong();setTool('auto');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
