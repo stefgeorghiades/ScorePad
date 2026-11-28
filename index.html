@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chartpad</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chartpad">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#121317">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<style>
+/*
+VOICE: a working musician's tool, quiet, precise and fast to read on a gig.
+IDEA: a lead sheet on white manuscript paper that you write on with a pen, and that plays back.
+PICTURE: the chord chart itself, four bars a row, handwritten ink and typed chords side by side.
+COLOUR and TYPE: white paper, piano-black toolbar, one signal red for sections; the iPad's own Noteworthy hand for chords, system UI font. Works fully offline.
+LAYOUT: black toolbar on top, the chart full width, a chord keypad that slides up from the bottom.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--paper:light-dark(#ffffff,#181a20);--ink:light-dark(#111216,#eceef3);--pen:light-dark(#1b2a55,#cfe0ff);--soft:light-dark(#6b6f7a,#9aa0ad);--line:light-dark(#16171b,#d9dce3);--faint:light-dark(#e7e8ec,#2a2d35);--bar:#121317;--barInk:#f2f3f6;--red:#e5322d;--redSoft:light-dark(#fde8e7,#3b1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barInk);display:flex;align-items:center;gap:8px;padding:6px max(2vw,10px);flex-wrap:wrap}
+.ib{min-width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:600}
+.ib:hover{background:#ffffff14}.ib:focus-visible,.k:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.ib:disabled{opacity:.35}
+.brand{font-weight:700;letter-spacing:.01em;font-size:18px;padding-right:4px}
+.brand b{color:var(--red)}
+.seg{display:flex;background:#ffffff12;border-radius:12px;padding:3px;gap:2px}
+.seg button{height:40px;border:0;background:transparent;color:inherit;border-radius:9px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
+.grow{flex:1}
+.conv{background:var(--red)!important;color:#fff}
+.menu{position:fixed;z-index:40;right:10px;top:58px;background:var(--paper);color:var(--ink);border:1px solid var(--faint);border-radius:14px;box-shadow:0 18px 50px #0004;padding:6px;min-width:240px}
+.menu button{display:flex;width:100%;min-height:44px;align-items:center;gap:10px;border:0;background:none;padding:0 12px;border-radius:9px;text-align:left}
+.menu button:hover{background:var(--faint)}
+.menu hr{border:0;border-top:1px solid var(--faint);margin:4px 6px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(3vw,12px) 40px}
+.sheet{max-width:1180px;margin:0 auto;background:var(--paper)}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-bottom:22px}
+.head .l{font-size:15px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.title{grid-column:2;border:0;background:transparent;text-align:center;font:400 clamp(28px,4.2vw,44px)/1.05 "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;width:min(60vw,560px);padding:2px 0;border-bottom:1px dashed transparent}
+.title:focus{outline:none;border-bottom-color:var(--soft)}
+.comp{border:0;background:transparent;text-align:right;color:var(--soft);font-size:16px;width:100%;padding:4px 0}
+.comp:focus{outline:none;color:var(--ink)}
+.tp{display:inline-flex;align-items:center;border:1px solid var(--faint);border-radius:10px}.tp .ib{color:var(--ink);min-width:40px;height:40px}.tp b{min-width:44px;text-align:center;color:var(--ink)}
+.l select{border:1px solid var(--faint);background:var(--paper);border-radius:8px;height:36px;padding:0 6px;font-size:16px}
+.note{max-width:1180px;margin:0 auto 12px;background:var(--redSoft);border-radius:10px;padding:8px 12px;font-size:15px}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(14px,2.2vw,26px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bar{position:relative;height:clamp(66px,10.5vw,118px);border-left:2px solid var(--line)}
+.bar:nth-child(4n){border-right:2px solid var(--line)}
+.bar.rsb{border-left:5px solid var(--line)}
+.bar.reb{border-right:5px solid var(--line)}
+.bar.fin{border-right:6px double var(--line)}
+.bar canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+body.fd .bar canvas{touch-action:none}
+.ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 6px;pointer-events:none;font-family:"Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-size:clamp(22px,3.3vw,38px);line-height:1;white-space:nowrap}
+.ch.n3,.ch.n4{font-size:clamp(16px,2.3vw,27px)}
+.ch sup{font-size:.6em;vertical-align:.55em;margin-left:1px}
+.ch i{font-style:normal;font-size:.72em}
+.ch b{font-weight:400}
+.sec{position:absolute;left:-2px;top:-14px;transform:translateX(-50%);background:var(--red);color:#fff;font:600 13px/1 -apple-system,system-ui,sans-serif;padding:4px 6px;border-radius:5px;z-index:2;pointer-events:none}
+.dots{position:absolute;top:50%;width:5px;height:18px;transform:translateY(-50%);background:radial-gradient(circle,var(--line) 2.3px,transparent 2.8px) 0 0/5px 9px repeat-y;pointer-events:none}
+.dots.s{left:4px}.dots.e{right:4px}
+.num{position:absolute;left:4px;bottom:2px;font-size:11px;color:var(--soft);opacity:.0;pointer-events:none}
+body.t-type .num{opacity:.8}
+body.t-type .bar{cursor:pointer}
+.bar.sel{background:var(--redSoft);box-shadow:inset 0 0 0 2px var(--red)}
+.bar.play{background:var(--redSoft)}
+.bar.play::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;background:var(--red);border-radius:2px}
+.under{max-width:1180px;margin:26px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--soft);font-size:15px}
+.btn{min-height:44px;border:1px solid var(--faint);background:var(--paper);border-radius:10px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.transport{position:sticky;bottom:0;z-index:20;background:var(--bar);color:var(--barInk);display:flex;align-items:center;gap:6px 12px;padding:8px max(2vw,10px);flex-wrap:wrap}
+.playb{width:54px;height:54px;border-radius:50%;border:0;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center}
+.playb svg{width:26px;height:26px;fill:currentColor;stroke:none}
+.grp{display:flex;align-items:center;gap:2px;background:#ffffff12;border-radius:12px;padding:3px}
+.grp .ib{min-width:40px;height:40px}
+.val{min-width:64px;text-align:center;font-weight:700;font-size:18px;white-space:nowrap}
+.val small{display:block;font-size:11px;font-weight:500;opacity:.65;line-height:1}
+.transport select{height:44px;border-radius:10px;border:0;background:#ffffff12;color:var(--barInk);padding:0 8px;font-size:16px;font-weight:600}
+.transport select option{color:#111}
+.tg[aria-pressed=false]{opacity:.45}
+.pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--faint);box-shadow:0 -20px 50px #0003;padding:10px max(2vw,10px) 14px;max-height:62vh;overflow-y:auto}
+.padtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.padtop strong{font-size:18px;min-width:56px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{min-height:36px;border:1px solid var(--faint);border-radius:18px;background:var(--bg);padding:0 6px 0 12px;display:inline-flex;align-items:center;gap:4px;font:20px "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive}
+.chip span{font:600 18px/1 -apple-system,system-ui,sans-serif;color:var(--soft);padding:0 6px}
+.padrow{display:flex;gap:8px;margin-bottom:8px}
+.padrow input{flex:1;height:48px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font:24px "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;background:var(--bg)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-bottom:8px}
+.k{height:46px;border:1px solid var(--faint);border-radius:10px;background:var(--bg);font:22px "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive}
+.k.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.k.ui{font:600 15px -apple-system,system-ui,sans-serif}
+.lbl{font-size:13px;color:var(--soft);margin:2px 0 4px}
+.dlg{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--paper);color:var(--ink);border-radius:16px;padding:20px;width:min(560px,100%);max-height:86vh;overflow-y:auto;box-shadow:0 30px 80px #0006}
+.box h2{margin:0 0 8px;font-size:24px;line-height:1.1}
+.box p{margin:0 0 12px;color:var(--soft)}
+.box .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.box textarea{width:100%;min-height:160px;border:1px solid var(--faint);border-radius:10px;padding:10px;font:14px ui-monospace,monospace;background:var(--bg)}
+.rv{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.rv input{height:44px;border:1px solid var(--faint);border-radius:8px;padding:0 10px;font:22px "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;background:var(--bg)}
+.rv input.q{border-color:var(--red)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.drawer{position:fixed;inset:0;z-index:45;background:#0007;display:flex}
+.drawer .in{background:var(--paper);width:min(420px,92vw);height:100%;display:flex;flex-direction:column;box-shadow:20px 0 60px #0005}
+.drawer header{background:var(--bar);color:var(--barInk);display:flex;align-items:center;gap:8px;padding:8px 10px}
+.drawer header h2{margin:0;font-size:20px;flex:1;padding-left:6px}
+.songs{overflow-y:auto;flex:1;padding:6px}
+.song{display:flex;align-items:center;gap:4px;border-radius:12px;padding:4px 4px 4px 12px}
+.song.cur{background:var(--faint)}
+.song .o{flex:1;border:0;background:none;text-align:left;min-height:52px;padding:4px 0}
+.song .o b{display:block;font:400 22px/1.1 "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive}
+.song .o span{font-size:14px;color:var(--soft)}
+.song .ib{color:var(--soft)}
+.spin{width:34px;height:34px;border:3px solid var(--faint);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+@media (max-width:760px){.lbtxt{display:none}.brand{display:none}.head{grid-template-columns:1fr;justify-items:center}.title{grid-column:auto;width:100%}.comp{text-align:center}.head .l{justify-content:center}}
+@media (max-width:600px){.transport{gap:6px}.val{min-width:52px}.ch{font-size:20px}.ch.n3,.ch.n4{font-size:14px}}
+</style>
+</head>
+<body class="t-write">
+<header class="top">
+  <button class="ib" id="libBtn" aria-label="Songs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <span class="brand">Chart<b>pad</b></span>
+  <div class="seg" role="group" aria-label="Tool">
+    <button data-tool="write" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg><span class="lbtxt">Write</span></button>
+    <button data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/></svg><span class="lbtxt">Erase</span></button>
+    <button data-tool="type" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span class="lbtxt">Type</span></button>
+  </div>
+  <button class="ib" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+  <span class="grow"></span>
+    <button class="ib" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <button data-m="finger"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2-4a2 2 0 0 1 3.4-2L9 14"/></svg><span id="fingerLbl">Draw with finger: off</span></button>
+  <hr>
+  <button data-m="addrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add 4 bars</button>
+  <button data-m="delrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Remove last 4 bars</button>
+  <button data-m="clearink"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear all handwriting</button>
+  <hr>
+  <button data-m="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy song (to send to the band)</button>
+  <button data-m="save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save song as a file</button>
+  <button data-m="open"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Open a song file</button>
+  <button data-m="png"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>Save chart as a picture</button>
+  <hr>
+  <button data-m="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/></svg>Paste a song</button>
+</div>
+
+<main id="main">
+  <div class="note" id="note" hidden></div>
+  <div class="sheet">
+    <div class="head">
+      <div class="l">
+        <label>Key <select id="keySel" aria-label="Original key"></select></label>
+        <span class="tp"><button class="ib" id="kDown" aria-label="Transpose down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><b id="keyVal">C</b><button class="ib" id="kUp" aria-label="Transpose up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span>
+        <select id="timeSel" aria-label="Time signature"><option value="4">4/4</option><option value="3">3/4</option></select>
+      </div>
+      <input class="title" id="title" aria-label="Song title" autocomplete="off">
+      <input class="comp" id="comp" aria-label="Composer" placeholder="Composer" autocomplete="off">
+    </div>
+    <div class="chart" id="chart"></div>
+  </div>
+  <div class="under">
+    <span id="hint"></span>
+    <button class="btn" id="addRow"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add 4 bars</button>
+  </div>
+</main>
+
+
+<div class="pad" id="pad" hidden>
+  <div class="padtop">
+    <strong id="padBar">Bar 1</strong>
+    <div class="chips" id="padChips"></div>
+    <button class="ib" id="padPrev" aria-label="Previous bar" style="color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ib" id="padNext" aria-label="Next bar" style="color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="btn" id="padDone">Done</button>
+  </div>
+  <div class="padrow">
+    <input id="chIn" placeholder="Chord, e.g. Dm7 G7" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <button class="btn primary" id="chAdd">Add</button>
+    <button class="btn" id="chClear">Clear bar</button>
+  </div>
+  <div class="keys" id="roots"></div>
+  <div class="keys" id="quals"></div>
+  <div class="lbl">Section and barlines</div>
+  <div class="keys" id="marks"></div>
+</div>
+
+<div class="drawer" id="lib" hidden>
+  <div class="in">
+    <header><h2>Songs</h2><button class="ib" id="newSong"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button><button class="ib" id="libClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="songs" id="songs"></div>
+  </div>
+  <div class="grow" id="libShade"></div>
+</div>
+<div class="dlg" id="dlg" hidden><div class="box" id="box"></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".json,.chartpad,application/json,text/plain" hidden>
+
+<script>
+{
+/* ---------- music theory ---------- */
+const LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const Q={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'m7b5':[0,3,6,10],'dim':[0,3,6],'dim7':[0,3,6,9],'6':[0,4,7,9],'m6':[0,3,7,9],'69':[0,4,7,9,14],'m69':[0,3,7,9,14],'9':[0,4,7,10,14],'maj9':[0,4,7,11,14],'m9':[0,3,7,10,14],'11':[0,7,10,14,17],'m11':[0,3,7,10,14,17],'13':[0,4,7,10,14,21],'maj13':[0,4,7,11,14,21],'m13':[0,3,7,10,14,21],'sus4':[0,5,7],'sus2':[0,2,7],'7sus4':[0,5,7,10],'9sus4':[0,5,7,10,14],'13sus4':[0,5,10,14,21],'aug':[0,4,8],'7#5':[0,4,8,10],'7b5':[0,4,6,10],'7b9':[0,4,7,10,13],'7#9':[0,4,7,10,15],'7#11':[0,4,7,10,18],'7b13':[0,4,8,10],'7alt':[0,4,10,13,15,20],'mmaj7':[0,3,7,11],'add9':[0,4,7,14],'madd9':[0,3,7,14],'5':[0,7],'maj7#11':[0,4,7,11,18],'13b9':[0,4,10,13,21],'7b9b13':[0,4,10,13,20]};
+const normQ=q=>q.replace(/[()\s]/g,'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/Δ|\^/g,'maj').replace(/ø7?/,'m7b5').replace(/^h7?$/,'m7b5')
+  .replace(/^(°|o)(?=7|$)/,'dim').replace(/^-|^min|^mi(?!n)/,'m').replace(/^m(M|Maj|MA|Ma)/,'mmaj').replace(/^(Maj|MA|Ma|M)/,'maj').replace(/^majmaj/,'maj')
+  .replace(/^maj$/,'').replace(/^\+|^aug/,'aug').replace(/^aug7|^7aug|^7\+5?$/,'7#5').replace(/sus(?!\d)/,'sus4').replace(/^alt$/,'7alt').replace(/^mmajmaj/,'mmaj');
+const pcOf=(l,a)=>(LET[l]+(a==='#'||a==='♯'?1:a==='b'||a==='♭'?-1:0)+12)%12;
+function parseChord(s){
+  s=(s||'').trim().replace(/♯/g,'#').replace(/♭/g,'b');
+  const m=s.match(/^([A-G])([#b]?)(.*)$/);if(!m)return null;
+  let rest=m[3].replace('6/9','69'),bass=null;
+  const sl=rest.match(/\/([A-G])([#b]?)$/);if(sl){bass=pcOf(sl[1],sl[2]);rest=rest.slice(0,sl.index)}
+  const q=normQ(rest);let iv=Q[q];
+  if(!iv){
+    if(!/^(maj|m)?(\d|b|#|\+|sus|add|alt|aug|dim)*$/.test(q))return null;
+    iv=q.startsWith('m')&&!q.startsWith('maj')?[0,3,7]:[0,4,7];
+    if(/maj/.test(q))iv.push(11);else if(/7|9|11|13/.test(q))iv.push(10);
+    if(/b5/.test(q))iv[2]=6;if(/#5|aug/.test(q))iv[2]=8;
+    if(/b9/.test(q))iv.push(13);else if(/#9/.test(q))iv.push(15);else if(/9/.test(q))iv.push(14);
+    if(/13/.test(q))iv.push(21);
+  }
+  return{root:pcOf(m[1],m[2]),bass,iv,sym:s};
+}
+const nm=(pc,fl)=>(fl?FL:SH)[(pc%12+12)%12];
+function trChord(sym,n,fl){
+  if(!n)return sym;
+  const m=sym.match(/^([A-G])([#b]?)(.*?)(?:\/([A-G])([#b]?))?$/);if(!m)return sym;
+  return nm(pcOf(m[1],m[2])+n,fl)+m[3]+(m[4]?'/'+nm(pcOf(m[4],m[5])+n,fl):'');
+}
+const KEYS=[];FL.forEach((k,i)=>KEYS.push(k));['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'].forEach(k=>KEYS.push(k+'m'));
+function keyPc(k){const m=(k||'C').match(/^([A-G])([#b]?)(m?)$/);return m?{pc:pcOf(m[1],m[2]),minor:!!m[3]}:{pc:0,minor:false}}
+function useFlats(){const k=keyPc(song.key),t=(k.pc+song.tr+12)%12;return k.minor?![4,11,6,1,8].includes(t):![7,2,9,4,11,6].includes(t)}
+function shownKey(){const k=keyPc(song.key);return song.tr?nm(k.pc+song.tr,useFlats())+(k.minor?'m':''):song.key}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const acc=a=>a==='#'?'♯':a==='b'?'♭':'';
+function fmtChord(sym){
+  const m=sym.match(/^([A-G])([#b]?)(.*?)(?:\/([A-G])([#b]?))?$/);if(!m)return esc(sym);
+  let q=m[3].replace(/^maj7/,'Δ7').replace(/^maj9/,'Δ9').replace(/^maj13/,'Δ13').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^m(?!a)/,'–').replace(/b/g,'♭').replace(/#/g,'♯');
+  return `<b>${m[1]}${acc(m[2])}</b>${q?`<sup>${esc(q)}</sup>`:''}${m[4]?`<i>/${m[4]}${acc(m[5])}</i>`:''}`;
+}
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=n=>Array.from({length:n},()=>({c:[],ink:[],sec:'',rs:false,re:false,fin:false}));
+function demo(){
+  const s={id:uid(),title:'Twelve-Bar Practice',comp:'Sample chart',key:'F',style:'swing',tempo:132,time:4,tr:0,updated:Date.now(),bars:blank(16)};
+  [['F7'],['Bb7'],['F7'],['Cm7','F7'],['Bb7'],['Bdim7'],['F7'],['D7'],['Gm7'],['C7'],['F7','D7'],['Gm7','C7']].forEach((c,i)=>s.bars[i].c=c);
+  s.bars[0].sec='A';s.bars[12].sec='B';s.bars[15].fin=true;return s;
+}
+const newSong=()=>({id:uid(),title:'Untitled',comp:'',key:'C',style:'swing',tempo:120,time:4,tr:0,updated:Date.now(),bars:blank(32)});
+let lib=[],song,tool='write',finger=false,sel=-1,undo=[];
+try{const raw=JSON.parse(localStorage.getItem('chartpad.offline')||'null');if(raw&&Array.isArray(raw.songs)&&raw.songs.length){lib=raw.songs;song=lib.find(s=>s.id===raw.cur)||lib[0]}}catch(e){}
+if(!song){song=demo();lib=[song]}
+
+/* ---------- persistence ---------- */
+let saveT,warned=false;
+
+function touch(){song.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(saveNow,700)}
+function saveNow(){
+  try{localStorage.setItem('chartpad.offline',JSON.stringify({cur:song.id,songs:lib}))}catch(e){if(!warned){warned=true;toast('This browser could not keep a local copy')}}
+}
+/* ---------- chart rendering ---------- */
+const chart=$('chart');
+function chordsHTML(b){const fl=useFlats();return b.c.map(s=>`<span>${fmtChord(trChord(s,song.tr,fl))}</span>`).join('')}
+function renderChart(){
+  chart.innerHTML=song.bars.map((b,i)=>`<div class="bar${b.rs?' rsb':''}${b.re?' reb':''}${b.fin?' fin':''}${i===sel?' sel':''}" data-i="${i}"><canvas></canvas><div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span></div>`).join('');
+  sizeCanvases();
+}
+function barEl(i){return chart.children[i]}
+function refreshBar(i){
+  const el=barEl(i),b=song.bars[i];if(!el)return;
+  const keep=el.querySelector('canvas');renderChartBar(el,b,i);el.prepend(keep);
+}
+function renderChartBar(el,b,i){
+  el.className=`bar${b.rs?' rsb':''}${b.re?' reb':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
+  el.innerHTML=`<div class="ch n${b.c.length}">${chordsHTML(b)}</div>${b.sec?`<span class="sec">${esc(b.sec)}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span>`;
+}
+function sizeCanvases(){
+  const dpr=Math.min(3,window.devicePixelRatio||1);
+  [...chart.children].forEach((el,i)=>{const c=el.querySelector('canvas'),w=el.clientWidth,h=el.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawBar(i)});
+}
+const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(chart);
+function penColor(){return getComputedStyle(document.body).getPropertyValue('--pen').trim()||'#1b2a55'}
+function strokeOn(g,s,W,H,col){
+  const base=Math.max(1.3,H*0.026);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';g.lineJoin='round';
+  if(s.length<=3){g.beginPath();g.arc(s[0]/1000*W,s[1]/1000*H,base*.6,0,7);g.fill();return}
+  for(let k=3;k<s.length;k+=3){g.lineWidth=base*(0.35+s[k+2]/100*0.95);g.beginPath();g.moveTo(s[k-3]/1000*W,s[k-2]/1000*H);g.lineTo(s[k]/1000*W,s[k+1]/1000*H);g.stroke()}
+}
+function drawBar(i){
+  const el=barEl(i);if(!el)return;const c=el.querySelector('canvas'),g=c.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const col=penColor();
+  for(const s of song.bars[i].ink)strokeOn(g,s,c.width,c.height,col);
+}
+
+/* ---------- pencil input ---------- */
+let cur=null;
+chart.addEventListener('touchstart',e=>{if(tool!=='type'&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+chart.addEventListener('touchmove',e=>{if(cur&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+const canDraw=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(finger&&e.pointerType==='touch');
+chart.addEventListener('pointerdown',e=>{
+  if(tool==='type'||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;
+  const i=+c.parentElement.dataset.i;e.preventDefault();c.setPointerCapture(e.pointerId);
+  cur={i,c,id:e.pointerId,pts:[],erased:[],g:c.getContext('2d'),col:penColor()};addPt(e);
+});
+chart.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (list.length?list:[e]))addPt(ev)});
+const endStroke=e=>{
+  if(!cur||e.pointerId!==cur.id)return;const b=song.bars[cur.i];
+  if(tool==='write'&&cur.pts.length){b.ink.push(cur.pts);pushUndo({t:'ink',i:cur.i,s:cur.pts});touch()}
+  if(tool==='erase'&&cur.erased.length){pushUndo({t:'erase',i:cur.i,list:cur.erased});touch()}
+  cur=null;
+};
+chart.addEventListener('pointerup',endStroke);chart.addEventListener('pointercancel',endStroke);
+function addPt(e){
+  const r=cur.c.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*1000),y=Math.round((e.clientY-r.top)/r.height*1000);
+  const p=Math.round((e.pointerType==='pen'?(e.pressure||.4):.5)*100);
+  if(tool==='erase'){
+    const ink=song.bars[cur.i].ink,rx=14/r.width*1000,ry=14/r.height*1000;
+    for(let k=ink.length-1;k>=0;k--){const s=ink[k];for(let j=0;j<s.length;j+=3)if(Math.abs(s[j]-x)<rx&&Math.abs(s[j+1]-y)<ry){cur.erased.push({k,s});ink.splice(k,1);drawBar(cur.i);break}}
+    return;
+  }
+  const P=cur.pts,n=P.length;if(n&&Math.abs(P[n-3]-x)+Math.abs(P[n-2]-y)<3)return;
+  P.push(x,y,p);const W=cur.c.width,H=cur.c.height;strokeOn(cur.g,n?P.slice(n-3):P.slice(0,3),W,H,cur.col);
+}
+
+/* ---------- undo ---------- */
+function pushUndo(u){undo.push(u);if(undo.length>200)undo.shift();$('undoBtn').disabled=false}
+$('undoBtn').onclick=()=>{
+  const u=undo.pop();if(!u)return;
+  if(u.t==='ink'){const ink=song.bars[u.i].ink,k=ink.lastIndexOf(u.s);if(k>=0)ink.splice(k,1);drawBar(u.i)}
+  else if(u.t==='erase'){const ink=song.bars[u.i].ink;u.list.slice().reverse().forEach(x=>ink.splice(x.k,0,x.s));drawBar(u.i)}
+  else if(u.t==='snap'){song.bars=u.bars;renderChart()}
+  if(u.t==='bar'){song.bars[u.i]=u.b;refreshBar(u.i)}
+  if(u.t==='snap'||u.t==='bar')updatePad();
+  $('undoBtn').disabled=!undo.length;touch();
+};
+const snap=()=>pushUndo({t:'snap',bars:JSON.parse(JSON.stringify(song.bars))});
+const snapBar=i=>pushUndo({t:'bar',i,b:JSON.parse(JSON.stringify(song.bars[i]))});
+
+/* ---------- tools ---------- */
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function setTool(t){
+  tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+  document.body.className=`t-${t}${finger?' fd':''}`;if(t!=='type')closePad();hint();
+}
+function hint(){
+  $('hint').textContent=tool==='type'?'Tap a bar to type its chords.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+    'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
+}
+chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
+
+/* ---------- chord keypad ---------- */
+const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
+let ks={r:'',a:'',q:'',slash:false,b:'',ba:''};
+$('roots').innerHTML=ROOTS.map(r=>`<button class="k" data-r="${r}">${r}</button>`).join('')+`<button class="k" data-a="b">♭</button><button class="k" data-a="#">♯</button><button class="k" data-sl="1">/ bass</button>`;
+$('quals').innerHTML=QUALS.map(([l,v])=>`<button class="k" data-q="${esc(v)}">${esc(l)}</button>`).join('');
+const MARKS=[['A','A'],['B','B'],['C','C'],['D','D'],['Intro','In'],['‖: repeat','rs'],['repeat :‖','re'],['End ‖','fin']];
+$('marks').innerHTML=MARKS.map(([l,v])=>`<button class="k ui" data-mk="${v}">${l}</button>`).join('');
+function ksStr(){return ks.r?ks.r+ks.a+ks.q+(ks.b?'/'+ks.b+ks.ba:''):''}
+$('roots').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.r){if(ks.slash){ks.b=t.dataset.r;ks.ba='';ks.slash=false}else ks={r:t.dataset.r,a:'',q:'',slash:false,b:'',ba:''}}
+  else if(t.dataset.a){if(ks.b)ks.ba=ks.ba===t.dataset.a?'':t.dataset.a;else if(ks.r)ks.a=ks.a===t.dataset.a?'':t.dataset.a}
+  else if(t.dataset.sl&&ks.r)ks.slash=!ks.slash;
+  $('chIn').value=ksStr();keyMarks();
+};
+$('quals').onclick=e=>{const t=e.target.closest('button');if(!t||!ks.r)return;ks.q=t.dataset.q;$('chIn').value=ksStr();keyMarks()};
+function keyMarks(){
+  document.querySelectorAll('#roots [data-r]').forEach(b=>b.classList.toggle('on',ks.slash?false:b.dataset.r===ks.r));
+  document.querySelectorAll('#roots [data-a]').forEach(b=>b.classList.toggle('on',(ks.b?ks.ba:ks.a)===b.dataset.a));
+  document.querySelector('#roots [data-sl]').classList.toggle('on',ks.slash||!!ks.b);
+  document.querySelectorAll('#quals [data-q]').forEach(b=>b.classList.toggle('on',!!ks.r&&b.dataset.q===ks.q));
+  if(sel>=0){const b=song.bars[sel];document.querySelectorAll('#marks [data-mk]').forEach(k=>{const v=k.dataset.mk;k.classList.toggle('on',['rs','re','fin'].includes(v)?b[v]:b.sec===(v==='In'?'Intro':v))})}
+}
+$('chIn').oninput=()=>{ks={r:'',a:'',q:'',slash:false,b:'',ba:''};keyMarks()};
+$('chIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addChords()}};
+function addChords(){
+  const v=$('chIn').value.trim();if(!v||sel<0)return true;
+  const parts=v.split(/[\s,|]+/).filter(Boolean),bad=parts.find(p=>!parseChord(p));
+  if(bad){toast(`“${bad}” isn’t a chord I can read`);return false}
+  const b=song.bars[sel];if(b.c.length+parts.length>4){toast('A bar holds up to 4 chords');return false}
+  snapBar(sel);b.c.push(...parts.map(p=>p.replace(/♯/g,'#').replace(/♭/g,'b')));
+  $('chIn').value='';ks={r:'',a:'',q:'',slash:false,b:'',ba:''};refreshBar(sel);updatePad();touch();return true;
+}
+$('chAdd').onclick=addChords;
+$('chClear').onclick=()=>{if(sel<0)return;snapBar(sel);song.bars[sel].c=[];refreshBar(sel);updatePad();touch()};
+$('padChips').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;snapBar(sel);song.bars[sel].c.splice(+t.dataset.x,1);refreshBar(sel);updatePad();touch()};
+$('marks').onclick=e=>{
+  const t=e.target.closest('[data-mk]');if(!t||sel<0)return;const v=t.dataset.mk,b=song.bars[sel];snapBar(sel);
+  if(['rs','re','fin'].includes(v))b[v]=!b[v];else{const s=v==='In'?'Intro':v;b.sec=b.sec===s?'':s}
+  refreshBar(sel);keyMarks();touch();
+};
+$('padPrev').onclick=()=>{if(addChords()&&sel>0)select(sel-1)};
+$('padNext').onclick=()=>{if(addChords()){if(sel>=song.bars.length-1){song.bars.push(...blank(4));renderChart();touch()}select(sel+1)}};
+$('padDone').onclick=()=>{addChords();closePad()};
+function select(i){
+  const old=sel;sel=i;if(old>=0&&barEl(old))barEl(old).classList.remove('sel');
+  barEl(i).classList.add('sel');$('pad').hidden=false;$('main').style.paddingBottom=$('pad').offsetHeight+20+'px';
+  updatePad();barEl(i).scrollIntoView({block:'center',behavior:'smooth'});
+}
+function updatePad(){
+  if(sel<0||$('pad').hidden)return;const b=song.bars[sel];$('padBar').textContent='Bar '+(sel+1);
+  $('padChips').innerHTML=b.c.length?b.c.map((s,k)=>`<button class="chip" data-x="${k}" aria-label="Remove ${esc(s)}">${esc(trChord(s,song.tr,useFlats()))}<span>×</span></button>`).join(''):'<span style="color:var(--soft);align-self:center">No chords yet — an empty bar repeats the last chord</span>';
+  keyMarks();
+}
+function closePad(){$('pad').hidden=true;$('main').style.paddingBottom='';if(sel>=0&&barEl(sel))barEl(sel).classList.remove('sel');sel=-1}
+
+/* ---------- song header ---------- */
+$('keySel').innerHTML=KEYS.map(k=>`<option>${k}</option>`).join('');
+function loadSong(){
+  undo=[];$('undoBtn').disabled=true;closePad();
+  $('title').value=song.title;$('comp').value=song.comp||'';$('keySel').value=song.key;
+  $('timeSel').value=String(song.time);renderTransport();renderChart();hint();
+}
+function renderTransport(){
+  $('keyVal').textContent=shownKey().replace(/^([A-G])b/,'$1♭').replace('#','♯')+(song.tr?' ('+(song.tr>0?'+':'')+song.tr+')':'');
+  const inked=song.bars.some(b=>b.ink.length);
+  $('note').hidden=!(song.tr&&inked);
+  $('note').textContent='Transposed: typed chords now show in '+shownKey()+'. Handwriting can’t transpose — it stays as you wrote it.';
+}
+$('title').oninput=()=>{song.title=$('title').value;touch()};
+$('comp').oninput=()=>{song.comp=$('comp').value;touch()};
+$('keySel').onchange=()=>{song.key=$('keySel').value;renderTransport();renderChart();touch()};
+$('timeSel').onchange=()=>{song.time=+$('timeSel').value;touch()};
+function transpose(d){song.tr=((song.tr+d+17)%12)-5;renderTransport();renderChart();updatePad();touch()}
+$('kDown').onclick=()=>transpose(-1);$('kUp').onclick=()=>transpose(1);
+$('addRow').onclick=()=>{song.bars.push(...blank(4));renderChart();touch();chart.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};
+
+/* ---------- menu ---------- */
+$('moreBtn').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
+document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#menu'))$('menu').hidden=true});
+$('menu').onclick=e=>{
+  const t=e.target.closest('[data-m]');if(!t)return;const m=t.dataset.m;$('menu').hidden=true;
+  if(m==='finger'){finger=!finger;$('fingerLbl').textContent='Draw with finger: '+(finger?'on':'off');setTool(tool==='type'?'write':tool)}
+  if(m==='addrow')$('addRow').onclick();
+  if(m==='delrow'){if(song.bars.length<=4)return;const last=song.bars.slice(-4);const go=()=>{snap();song.bars.splice(-4);if(sel>=song.bars.length)closePad();renderChart();touch()};
+    last.some(b=>b.c.length||b.ink.length)?confirmDlg('Remove the last 4 bars?','They have chords or handwriting in them. You can undo this.','Remove',go):go()}
+  if(m==='clearink')confirmDlg('Clear all handwriting?','Typed chords stay. You can undo this.','Clear',()=>{snap();song.bars.forEach(b=>b.ink=[]);sizeCanvases();renderTransport();touch()});
+  if(m==='save'){saveNow();download(fname('.chartpad.json'),new Blob([JSON.stringify({chartpad:1,song})],{type:'application/json'}));toast('Saved — find it in Files › Downloads')}
+  if(m==='open')$('fileIn').click();
+  if(m==='png')chartPicture();
+  if(m==='copy'){const txt=JSON.stringify({chartpad:1,song});
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Song copied — paste it in a message to your band')).catch(()=>{
+      openDlg(`<h2>Copy this song</h2><p>Select all and copy. Anyone with Chartpad can paste it in.</p><textarea readonly id="cpT"></textarea><div class="acts"><button class="btn primary" data-close>Done</button></div>`);$('cpT').value=txt;$('cpT').select()})}
+  if(m==='paste'){openDlg(`<h2>Paste a song</h2><p>Paste a song someone copied from Chartpad.</p><textarea id="psT" placeholder="Paste here"></textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn primary" id="psGo">Add song</button></div>`);
+    $('psGo').onclick=()=>{try{const t=$('psT').value;closeDlg();importSong(t)}catch(e){toast('That doesn’t look like a Chartpad song')}}}
+};
+
+/* ---------- dialogs, toast ---------- */
+function openDlg(html){$('box').innerHTML=html;$('dlg').hidden=false;$('box').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDlg)}
+function closeDlg(){$('dlg').hidden=true;$('box').innerHTML=''}
+function confirmDlg(t,p,ok,fn){openDlg(`<h2>${esc(t)}</h2><p>${esc(p)}</p><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn primary" id="okB">${esc(ok)}</button></div>`);$('okB').onclick=()=>{closeDlg();fn()}}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- library ---------- */
+function renderLib(){
+  $('songs').innerHTML=lib.slice().sort((a,b)=>b.updated-a.updated).map(s=>`<div class="song${s.id===song.id?' cur':''}"><button class="o" data-open="${esc(s.id)}"><b>${esc(s.title||'Untitled')}</b><span>${esc((s.time==3?'3/4':'4/4'))} · ${esc(s.key)} · ${s.bars.length} bars</span></button><button class="ib" data-dup="${esc(s.id)}" aria-label="Duplicate"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="ib" data-del="${esc(s.id)}" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('');
+}
+$('libBtn').onclick=()=>{renderLib();$('lib').hidden=false};
+$('libClose').onclick=$('libShade').onclick=()=>$('lib').hidden=true;
+$('newSong').onclick=()=>{const s=newSong();lib.push(s);song=s;$('lib').hidden=true;loadSong();saveNow();setTool('write')};
+$('songs').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.open){saveNow();song=lib.find(s=>s.id===t.dataset.open);$('lib').hidden=true;loadSong()}
+  if(t.dataset.dup){const o=lib.find(s=>s.id===t.dataset.dup),c=JSON.parse(JSON.stringify(o));c.id=uid();c.title=o.title+' (copy)';c.updated=Date.now();lib.push(c);renderLib();saveNow()}
+  if(t.dataset.del){const o=lib.find(s=>s.id===t.dataset.del);confirmDlg(`Delete “${o.title||'Untitled'}”?`,'This removes the song and its handwriting for good.','Delete',()=>{
+    lib=lib.filter(s=>s!==o);
+    if(!lib.length)lib.push(newSong());if(song===o){song=lib[0];loadSong()}saveNow();renderLib()})}
+};
+
+/* ---------- files & picture (all offline) ---------- */
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const fname=ext=>(song.title||'Untitled').replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,60)+ext;
+function importSong(txt){
+  const o=JSON.parse(txt),s=o.song||o;if(!Array.isArray(s.bars))throw 0;
+  const bars=s.bars.map(b=>({c:(b.c||[]).filter(x=>typeof x==='string'&&parseChord(x)).slice(0,4),ink:(b.ink||[]).filter(Array.isArray),sec:typeof b.sec==='string'?b.sec.slice(0,8):'',rs:!!b.rs,re:!!b.re,fin:!!b.fin}));
+  const n=Object.assign(newSong(),{title:String(s.title||'Untitled').slice(0,120),comp:String(s.comp||'').slice(0,120),key:KEYS.includes(s.key)?s.key:'C',time:s.time==3?3:4,tr:0,bars,id:uid(),updated:Date.now()});
+  lib.push(n);song=n;loadSong();saveNow();toast('Song added');
+}
+$('fileIn').onchange=()=>{const f=$('fileIn').files[0];if(!f)return;f.text().then(t=>{try{importSong(t)}catch(e){toast('That isn’t a Chartpad song file')}$('fileIn').value=''})};
+function chartPicture(){
+  const cols=4,W=1600,pad=70,cw=(W-pad*2)/cols,ch=150,gap=46,rows=Math.ceil(song.bars.length/cols),H=pad+150+rows*(ch+gap)+pad;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const hand='"Noteworthy","Marker Felt","Patrick Hand",cursive';
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textAlign='center';g.font='64px '+hand;g.fillText(song.title||'Untitled',W/2,pad+50);
+  g.font='26px -apple-system,system-ui,sans-serif';g.fillStyle='#555';g.textAlign='left';g.fillText('Key '+shownKey()+'   '+(song.time==3?'3/4':'4/4'),pad,pad+110);g.textAlign='right';g.fillText(song.comp||'',W-pad,pad+110);
+  const fl=useFlats();
+  song.bars.forEach((b,i)=>{
+    const x=pad+(i%cols)*cw,y=pad+150+Math.floor(i/cols)*(ch+gap);g.strokeStyle='#111';
+    g.lineWidth=b.rs?8:3;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+ch);g.stroke();
+    if(i%cols===cols-1||i===song.bars.length-1){g.lineWidth=b.re?8:3;g.beginPath();g.moveTo(x+cw,y);g.lineTo(x+cw,y+ch);g.stroke();if(b.fin){g.lineWidth=3;g.beginPath();g.moveTo(x+cw-10,y);g.lineTo(x+cw-10,y+ch);g.stroke()}}
+    else if(b.re){g.lineWidth=8;g.beginPath();g.moveTo(x+cw,y);g.lineTo(x+cw,y+ch);g.stroke()}
+    g.save();g.translate(x,y);g.beginPath();g.rect(0,0,cw,ch);g.clip();b.ink.forEach(s=>strokeOn(g,s,cw,ch,'#1b2a55'));g.restore();
+    if(b.sec){g.fillStyle='#e5322d';g.fillRect(x-22,y-30,44,30);g.fillStyle='#fff';g.font='bold 20px -apple-system,system-ui,sans-serif';g.textAlign='center';g.fillText(b.sec.slice(0,5),x,y-8)}
+    const n=b.c.length;g.fillStyle='#111';g.textAlign='center';
+    b.c.forEach((sym,k)=>{const t=trChord(sym,song.tr,fl),m=t.match(/^([A-G][#b]?)(.*?)(\/[A-G][#b]?)?$/)||[t,t,'',''];const sz=n>2?38:56,cx=x+cw*(k+.5)/n,cy=y+ch/2+sz*.35;
+      const root=m[1].replace('b','♭').replace('#','♯'),q=(m[2]||'').replace(/^maj7/,'Δ7').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^m(?!a)/,'–').replace(/b/g,'♭').replace(/#/g,'♯'),bs=(m[3]||'').replace('b','♭').replace('#','♯');
+      g.font=sz+'px '+hand;const w1=g.measureText(root).width;g.font=sz*.6+'px '+hand;const w2=g.measureText(q).width;g.font=sz*.72+'px '+hand;const w3=g.measureText(bs).width;
+      let sx=cx-(w1+w2+w3)/2;g.textAlign='left';g.font=sz+'px '+hand;g.fillText(root,sx,cy);sx+=w1;g.font=sz*.6+'px '+hand;g.fillText(q,sx,cy-sz*.38);sx+=w2;g.font=sz*.72+'px '+hand;g.fillText(bs,sx,cy)});
+  });
+  c.toBlob(bl=>download(fname('.png'),bl),'image/png');
+}
+
+window.addEventListener('pagehide',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+
+loadSong();setTool('write');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
