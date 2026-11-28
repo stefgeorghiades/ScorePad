@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chartpad</title>
+<title>ScorePad</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Chartpad">
+<meta name="apple-mobile-web-app-title" content="ScorePad">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#121317">
 <link rel="manifest" href="manifest.webmanifest">
@@ -137,7 +137,7 @@ body.t-type .bar{cursor:pointer}
 <body class="t-write">
 <header class="top">
   <button class="ib" id="libBtn" aria-label="Songs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <span class="brand">Chart<b>pad</b></span>
+  <span class="brand">Score<b>Pad</b></span>
   <div class="seg" role="group" aria-label="Tool">
     <button data-tool="write" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg><span class="lbtxt">Write</span></button>
     <button data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/></svg><span class="lbtxt">Erase</span></button>
@@ -211,7 +211,7 @@ body.t-type .bar{cursor:pointer}
 </div>
 <div class="dlg" id="dlg" hidden><div class="box" id="box"></div></div>
 <div id="toast" hidden></div>
-<input type="file" id="fileIn" accept=".json,.chartpad,application/json,text/plain" hidden>
+<input type="file" id="fileIn" accept=".json,.scorepad,.chartpad,application/json,text/plain" hidden>
 
 <script>
 {
@@ -268,7 +268,7 @@ function demo(){
 }
 const newSong=()=>({id:uid(),title:'Untitled',comp:'',key:'C',style:'swing',tempo:120,time:4,tr:0,updated:Date.now(),bars:blank(32)});
 let lib=[],song,tool='write',finger=false,sel=-1,undo=[];
-try{const raw=JSON.parse(localStorage.getItem('chartpad.offline')||'null');if(raw&&Array.isArray(raw.songs)&&raw.songs.length){lib=raw.songs;song=lib.find(s=>s.id===raw.cur)||lib[0]}}catch(e){}
+try{const raw=JSON.parse(localStorage.getItem('scorepad.offline')||'null');if(raw&&Array.isArray(raw.songs)&&raw.songs.length){lib=raw.songs;song=lib.find(s=>s.id===raw.cur)||lib[0]}}catch(e){}
 if(!song){song=demo();lib=[song]}
 
 /* ---------- persistence ---------- */
@@ -276,7 +276,7 @@ let saveT,warned=false;
 
 function touch(){song.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(saveNow,700)}
 function saveNow(){
-  try{localStorage.setItem('chartpad.offline',JSON.stringify({cur:song.id,songs:lib}))}catch(e){if(!warned){warned=true;toast('This browser could not keep a local copy')}}
+  try{localStorage.setItem('scorepad.offline',JSON.stringify({cur:song.id,songs:lib}))}catch(e){if(!warned){warned=true;toast('This browser could not keep a local copy')}}
 }
 /* ---------- chart rendering ---------- */
 const chart=$('chart');
@@ -454,14 +454,14 @@ $('menu').onclick=e=>{
   if(m==='delrow'){if(song.bars.length<=4)return;const last=song.bars.slice(-4);const go=()=>{snap();song.bars.splice(-4);if(sel>=song.bars.length)closePad();renderChart();touch()};
     last.some(b=>b.c.length||b.ink.length)?confirmDlg('Remove the last 4 bars?','They have chords or handwriting in them. You can undo this.','Remove',go):go()}
   if(m==='clearink')confirmDlg('Clear all handwriting?','Typed chords stay. You can undo this.','Clear',()=>{snap();song.bars.forEach(b=>b.ink=[]);sizeCanvases();renderTransport();touch()});
-  if(m==='save'){saveNow();download(fname('.chartpad.json'),new Blob([JSON.stringify({chartpad:1,song})],{type:'application/json'}));toast('Saved — find it in Files › Downloads')}
+  if(m==='save'){saveNow();download(fname('.scorepad.json'),new Blob([JSON.stringify({scorepad:1,song})],{type:'application/json'}));toast('Saved — find it in Files › Downloads')}
   if(m==='open')$('fileIn').click();
   if(m==='png')chartPicture();
-  if(m==='copy'){const txt=JSON.stringify({chartpad:1,song});
+  if(m==='copy'){const txt=JSON.stringify({scorepad:1,song});
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Song copied — paste it in a message to your band')).catch(()=>{
-      openDlg(`<h2>Copy this song</h2><p>Select all and copy. Anyone with Chartpad can paste it in.</p><textarea readonly id="cpT"></textarea><div class="acts"><button class="btn primary" data-close>Done</button></div>`);$('cpT').value=txt;$('cpT').select()})}
-  if(m==='paste'){openDlg(`<h2>Paste a song</h2><p>Paste a song someone copied from Chartpad.</p><textarea id="psT" placeholder="Paste here"></textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn primary" id="psGo">Add song</button></div>`);
-    $('psGo').onclick=()=>{try{const t=$('psT').value;closeDlg();importSong(t)}catch(e){toast('That doesn’t look like a Chartpad song')}}}
+      openDlg(`<h2>Copy this song</h2><p>Select all and copy. Anyone with ScorePad can paste it in.</p><textarea readonly id="cpT"></textarea><div class="acts"><button class="btn primary" data-close>Done</button></div>`);$('cpT').value=txt;$('cpT').select()})}
+  if(m==='paste'){openDlg(`<h2>Paste a song</h2><p>Paste a song someone copied from ScorePad.</p><textarea id="psT" placeholder="Paste here"></textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn primary" id="psGo">Add song</button></div>`);
+    $('psGo').onclick=()=>{try{const t=$('psT').value;closeDlg();importSong(t)}catch(e){toast('That doesn’t look like a ScorePad song')}}}
 };
 
 /* ---------- dialogs, toast ---------- */
@@ -495,7 +495,7 @@ function importSong(txt){
   const n=Object.assign(newSong(),{title:String(s.title||'Untitled').slice(0,120),comp:String(s.comp||'').slice(0,120),key:KEYS.includes(s.key)?s.key:'C',time:s.time==3?3:4,tr:0,bars,id:uid(),updated:Date.now()});
   lib.push(n);song=n;loadSong();saveNow();toast('Song added');
 }
-$('fileIn').onchange=()=>{const f=$('fileIn').files[0];if(!f)return;f.text().then(t=>{try{importSong(t)}catch(e){toast('That isn’t a Chartpad song file')}$('fileIn').value=''})};
+$('fileIn').onchange=()=>{const f=$('fileIn').files[0];if(!f)return;f.text().then(t=>{try{importSong(t)}catch(e){toast('That isn’t a ScorePad song file')}$('fileIn').value=''})};
 function chartPicture(){
   const cols=4,W=1600,pad=70,cw=(W-pad*2)/cols,ch=150,gap=46,rows=Math.ceil(song.bars.length/cols),H=pad+150+rows*(ch+gap)+pad;
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
