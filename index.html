@@ -57,10 +57,10 @@ body.side .sidep{display:flex}
 .bar.cb::before{content:"";position:absolute;inset:-5px -3px;border:2px dashed var(--red);border-radius:6px;opacity:.55;pointer-events:none;z-index:1}
 .sc.wide{left:0!important;width:100%!important;z-index:5;background:light-dark(#2a5bd712,#ffffff12)!important}
 .sc::placeholder{color:var(--soft);font:600 13px -apple-system,system-ui,sans-serif}
-.sheet{max-width:1180px;margin:0 auto;background:var(--paper)}
+.sheet{max-width:1180px;margin:0 auto;background:var(--paper);position:relative}
 .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-bottom:22px}
 .head .l{font-size:15px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.title{grid-column:2;border:0;background:transparent;text-align:center;font:400 clamp(28px,4.2vw,44px)/1.05 "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS",cursive;width:min(60vw,560px);padding:2px 0;border-bottom:1px dashed transparent}
+.title{grid-column:2;border:0;background:transparent;text-align:center;font:400 clamp(28px,4.2vw,44px)/1.05 "Noteworthy","Marker Felt","Patrick Hand","Segoe Print","Comic Sans MS","Georgia","Times New Roman",serif;width:min(60vw,560px);padding:2px 0;border-bottom:1px dashed transparent}
 .title:focus{outline:none;border-bottom-color:var(--soft)}
 .comp{border:0;background:transparent;text-align:right;color:var(--soft);font-size:16px;width:100%;padding:4px 0}
 .comp:focus{outline:none;color:var(--ink)}
@@ -94,7 +94,7 @@ body.guides .bar{background-image:repeating-linear-gradient(to right,transparent
 .chip .e{font:inherit;color:inherit;padding:0 2px;background:none;border:0;min-height:34px}
 .ch .mi{font-size:.78em}
 .cw{position:relative}
-#ov{position:absolute;left:-16px;top:-24px;width:calc(100% + 32px);height:calc(100% + 48px);pointer-events:none;z-index:6}
+#ov{position:absolute;left:-16px;top:-12px;width:calc(100% + 32px);height:calc(100% + 40px);pointer-events:none;z-index:6}
 body.t-draw #ov{pointer-events:auto;touch-action:pan-x pan-y}body.t-draw.fd #ov{touch-action:none}
 .nt{position:absolute;left:4px;right:4px;top:calc(100% + 3px);height:28px;border:0;border-bottom:1.5px dashed transparent;background:transparent;font:17px/1.2 -apple-system,system-ui,sans-serif;color:var(--ink);padding:0 4px;pointer-events:none;z-index:4;outline:none;border-radius:0}
 .nt::placeholder{color:transparent}
@@ -247,17 +247,18 @@ body.t-type .bar{cursor:pointer}
 </aside>
 <main id="main">
   <div class="note" id="note" hidden></div>
-  <div class="sheet">
+  <div class="sheet" id="sheet">
     <div class="head">
       <div class="l">
         <label>Key <select id="keySel" aria-label="Original key"></select></label>
         <span class="tp"><button class="ib" id="kDown" aria-label="Transpose down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><b id="keyVal">C</b><button class="ib" id="kUp" aria-label="Transpose up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span>
         <select id="timeSel" aria-label="Time signature"></select>
       </div>
-      <input class="title" id="title" aria-label="Song title" autocomplete="off">
-      <input class="comp" id="comp" aria-label="Composer" placeholder="Composer" autocomplete="off">
+      <input class="title" id="title" aria-label="Song title" placeholder="Title / Τίτλος" autocomplete="off">
+      <input class="comp" id="comp" aria-label="Composer" placeholder="Composer / Συνθέτης" autocomplete="off">
     </div>
-    <div class="cw" id="cw"><div class="chart" id="chart"></div><canvas id="ov"></canvas></div>
+    <div class="cw" id="cw"><div class="chart" id="chart"></div></div>
+    <canvas id="ov"></canvas>
   </div>
   <div class="under">
     <span id="hint"></span>
@@ -432,8 +433,8 @@ function drawBar(i){
 
 /* ---------- pencil input ---------- */
 let cur=null;
-$('cw').addEventListener('touchstart',e=>{if(['write','erase','draw'].includes(tool)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
-$('cw').addEventListener('touchmove',e=>{if((cur||dcur)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+$('sheet').addEventListener('touchstart',e=>{if(['write','erase','draw'].includes(tool)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+$('sheet').addEventListener('touchmove',e=>{if((cur||dcur)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
 const canDraw=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(finger&&e.pointerType==='touch');
 chart.addEventListener('pointerdown',e=>{
   if(!['write','erase'].includes(tool)||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;
@@ -485,7 +486,7 @@ function setTool(t){
   bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Write a chord on its beat with Apple Pencil — the iPad turns it into typed chords. You can also write 3/4, ||: or :|| in a bar. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='auto'?'Write a chord on its beat with Apple Pencil — the iPad turns it into typed chords. You can also write 3/4, ||: or :|| in a bar. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
@@ -578,7 +579,8 @@ function paintDS(g,s,mapX,mapY,unit,inkCol){
 function drawOv(){
   const g=ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ov.width,ov.height);
   if(!song||!chart.children.length)return;const G=geo(),d=G.dpr,ink=dsColor('ink');
-  const mx=x=>(x/1000*G.W+16)*d,my=y=>(y/1000*G.pitch+24)*d,unit=G.W/1000*d*1.6;
+  const cr=chart.getBoundingClientRect(),orr=ov.getBoundingClientRect(),ox=cr.left-orr.left,oy=cr.top-orr.top;
+  const mx=x=>(x/1000*G.W+ox)*d,my=y=>(y/1000*G.pitch+oy)*d,unit=G.W/1000*d*1.6;
   const all=(song.draw||[]).concat(dcur&&!dErase?[dcur.s]:[]);
   all.filter(s=>s.h).forEach(s=>paintDS(g,s,mx,my,unit,ink));all.filter(s=>!s.h).forEach(s=>paintDS(g,s,mx,my,unit,ink));
 }
@@ -632,8 +634,8 @@ $('sSec').onchange=()=>{const b=song.bars[cb],v=$('sSec').value;
     $('csIn').value=b.sec&&!SECS.includes(b.sec)?b.sec:'';$('csIn').focus();$('csOk').onclick=()=>{const t=$('csIn').value.trim().slice(0,14);closeDlg();snapBar(cb);b.sec=t;barChanged(false)};$('dlg').querySelector('[data-close]').addEventListener('click',sideUI);return}
   snapBar(cb);b.sec=v;barChanged(false)};
 // tap a bar (finger, or Pencil outside Draw) to make it the current bar
-{let tp=null;$('cw').addEventListener('pointerdown',e=>{tp={x:e.clientX,y:e.clientY,t:Date.now(),pt:e.pointerType}},true);
- $('cw').addEventListener('pointerup',e=>{if(!tp)return;const q=tp;tp=null;if(Math.abs(e.clientX-q.x)+Math.abs(e.clientY-q.y)>10||Date.now()-q.t>600)return;if(tool==='draw'&&q.pt==='pen')return;
+{let tp=null;$('sheet').addEventListener('pointerdown',e=>{tp={x:e.clientX,y:e.clientY,t:Date.now(),pt:e.pointerType}},true);
+ $('sheet').addEventListener('pointerup',e=>{if(!tp)return;const q=tp;tp=null;if(Math.abs(e.clientX-q.x)+Math.abs(e.clientY-q.y)>10||Date.now()-q.t>600)return;if(tool==='draw'&&q.pt==='pen')return;
    const i=[...chart.children].findIndex(el=>{const R=el.getBoundingClientRect();return e.clientX>=R.left&&e.clientX<=R.right&&e.clientY>=R.top-6&&e.clientY<=R.bottom+6});if(i>=0)setCB(i)},true)}
 new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');bodyCls()}).observe(document.querySelector('.top'));
 
@@ -785,7 +787,7 @@ function chartPicture(){
   const cols=4,W=1600,pad=70,cw=(W-pad*2)/cols,ch=Math.round(150*Math.max(1,set.size*.85)),gap=62,rows=Math.ceil(song.bars.length/cols),H=pad+150+rows*(ch+gap)+pad;
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const hand='"Noteworthy","Marker Felt","Patrick Hand",cursive';
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textAlign='center';g.font='64px '+hand;g.fillText(song.title||'Untitled',W/2,pad+50);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textAlign='center';g.font='64px '+hand;if(song.title||!(song.draw||[]).some(d=>d.p[1]<0))g.fillText(song.title||'Untitled',W/2,pad+50);
   g.font='26px -apple-system,system-ui,sans-serif';g.fillStyle='#555';g.textAlign='left';g.fillText('Key '+shownKey(),pad,pad+110);g.textAlign='right';g.fillText(song.comp||'',W-pad,pad+110);
   const fl=useFlats();TSA=tsList();
   song.bars.forEach((b,i)=>{
