@@ -70,6 +70,9 @@ body.bold .ch{font-weight:700;-webkit-text-stroke:.045em currentColor}
 body.t-auto .sc{display:block}
 body.t-auto .sc:focus{background:light-dark(#2a5bd70d,#ffffff0d);box-shadow:inset 0 0 0 1.5px var(--pen)}
 .sc.bad{color:var(--red)}
+.bar.editing .ch{visibility:hidden}
+.chip .e{font:inherit;color:inherit;padding:0 2px;background:none;border:0;min-height:34px}
+.ch .mi{font-size:.78em}
 .cw{position:relative}
 #ov{position:absolute;left:-16px;top:-24px;width:calc(100% + 32px);height:calc(100% + 48px);pointer-events:none;z-index:6}
 body.t-draw #ov{pointer-events:auto;touch-action:pan-x pan-y}body.t-draw.fd #ov{touch-action:none}
@@ -301,8 +304,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const acc=a=>a==='#'?'♯':a==='b'?'♭':'';
 function fmtChord(sym){
   const m=sym.match(/^([A-G])([#b]?)(.*?)(?:\/([A-G])([#b]?))?$/);if(!m)return esc(sym);
-  let q=m[3].replace(/^maj7/,'Δ7').replace(/^maj9/,'Δ9').replace(/^maj13/,'Δ13').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^m(?!a)/,'–').replace(/b/g,'♭').replace(/#/g,'♯');
-  return `<b>${m[1]}${acc(m[2])}</b>${q?`<sup>${esc(q)}</sup>`:''}${m[4]?`<i>/${m[4]}${acc(m[5])}</i>`:''}`;
+  let q=m[3].replace(/^maj7/,'Δ7').replace(/^maj9/,'Δ9').replace(/^maj13/,'Δ13').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^mmaj7/,'m(Δ7)').replace(/^-/,'m').replace(/b/g,'♭').replace(/#/g,'♯');
+  const mi=/^m(?!a)/.test(q)&&!/^m\(/.test(q);if(mi)q=q.slice(1);
+  return `<b>${m[1]}${acc(m[2])}</b>${mi?'<span class="mi">m</span>':''}${q?`<sup>${esc(q)}</sup>`:''}${m[4]?`<i>/${m[4]}${acc(m[5])}</i>`:''}`;
 }
 
 /* ---------- state ---------- */
@@ -446,17 +450,24 @@ function scribbleTokens(raw){
   return out.map(t=>t.replace(/\/([a-g])/,(m,c)=>'/'+c.toUpperCase()));
 }
 const scT=new WeakMap();
-function commitScribble(inp){
-  clearTimeout(scT.get(inp));const bar=inp.closest('.bar');if(!bar||!inp.value.trim())return;
-  const i=+bar.dataset.i,toks=scribbleTokens(inp.value),bad=toks.find(t=>!parseChord(t));
-  if(!toks.length){inp.value='';return}
-  if(bad){inp.classList.add('bad');toast(`Couldn’t read “${bad}” — write it again or fix it`);return}
-  const b=song.bars[i];if(b.c.length+toks.length>4){inp.classList.add('bad');toast('A bar holds up to 4 chords');return}
-  snapBar(i);b.c.push(...toks);inp.value='';refreshBar(i);touch();
+function origFlats(){const k=keyPc(song.key);return k.minor?![4,11,6,1,8].includes(k.pc):![7,2,9,4,11,6].includes(k.pc)}
+chart.addEventListener('focusin',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;
+  const bar=inp.closest('.bar'),b=song.bars[+bar.dataset.i],fl=useFlats();
+  inp.value=b.c.map(c=>trChord(c,song.tr,fl)).join(' ');inp.dataset.orig=inp.value;bar.classList.add('editing');inp.classList.remove('bad');
+  try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}});
+function commitScribble(inp,final){
+  clearTimeout(scT.get(inp));const bar=inp.closest('.bar');if(!bar||!inp.isConnected)return;
+  const i=+bar.dataset.i,b=song.bars[i],v=inp.value.trim();
+  if(v===(inp.dataset.orig||'').trim()){if(final){bar.classList.remove('editing');inp.value=''}return}
+  const toks=scribbleTokens(v),bad=toks.find(t=>!parseChord(t));
+  if(bad){inp.classList.add('bad');toast(`Couldn’t read “${bad}” — scratch it out and write it again`);return}
+  if(toks.length>4){inp.classList.add('bad');toast('A bar holds up to 4 chords');return}
+  snapBar(i);const fl=origFlats();b.c=toks.map(t=>trChord(t.replace(/^([A-G][#b]?)-/,'$1m'),song.tr?(12-song.tr)%12:0,fl));
+  refreshBar(i);touch();
 }
-chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.classList.remove('bad');clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp),1400))});
-chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();commitScribble(e.target)}});
-chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc'))commitScribble(e.target)});
+chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.classList.remove('bad');clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp,false),1600))});
+chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc'))commitScribble(e.target,true)});
 
 /* ---------- Text: messages under bars ---------- */
 const noteStart=new WeakMap();
@@ -518,7 +529,7 @@ $('dpal').onclick=e=>{const t=e.target.closest('button');if(!t)return;
 
 /* ---------- chord keypad ---------- */
 const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
-let ks={r:'',a:'',q:'',slash:false,b:'',ba:''};
+let ks={r:'',a:'',q:'',slash:false,b:'',ba:''},editAt=-1;
 $('roots').innerHTML=ROOTS.map(r=>`<button class="k" data-r="${r}">${r}</button>`).join('')+`<button class="k" data-a="b">♭</button><button class="k" data-a="#">♯</button><button class="k" data-sl="1">/ bass</button>`;
 $('quals').innerHTML=QUALS.map(([l,v])=>`<button class="k" data-q="${esc(v)}">${esc(l)}</button>`).join('');
 const MARKS=[['A','A'],['B','B'],['C','C'],['D','D'],['Intro','In'],['‖: repeat','rs'],['repeat :‖','re'],['End ‖','fin']];
@@ -546,12 +557,16 @@ function addChords(){
   const parts=v.split(/[\s,|]+/).filter(Boolean),bad=parts.find(p=>!parseChord(p));
   if(bad){toast(`“${bad}” isn’t a chord I can read`);return false}
   const b=song.bars[sel];if(b.c.length+parts.length>4){toast('A bar holds up to 4 chords');return false}
-  snapBar(sel);b.c.push(...parts.map(p=>p.replace(/♯/g,'#').replace(/♭/g,'b')));
+  snapBar(sel);const fl=origFlats(),np=parts.map(p=>trChord(p.replace(/♯/g,'#').replace(/♭/g,'b').replace(/^([A-G][#b]?)-/,'$1m'),song.tr?(12-song.tr)%12:0,fl));
+  if(editAt>=0&&editAt<=b.c.length)b.c.splice(editAt,0,...np);else b.c.push(...np);editAt=-1;
   $('chIn').value='';ks={r:'',a:'',q:'',slash:false,b:'',ba:''};refreshBar(sel);updatePad();touch();return true;
 }
 $('chAdd').onclick=addChords;
 $('chClear').onclick=()=>{if(sel<0)return;snapBar(sel);song.bars[sel].c=[];refreshBar(sel);updatePad();touch()};
-$('padChips').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;snapBar(sel);song.bars[sel].c.splice(+t.dataset.x,1);refreshBar(sel);updatePad();touch()};
+$('padChips').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;const k=+t.dataset.x;snapBar(sel);
+  const [old]=song.bars[sel].c.splice(k,1);
+  if(!e.target.closest('.del')){editAt=k;$('chIn').value=trChord(old,song.tr,useFlats());ks={r:'',a:'',q:'',slash:false,b:'',ba:''};$('chIn').focus();toast('Editing — change it, then tap Add')}
+  refreshBar(sel);updatePad();touch()};
 $('marks').onclick=e=>{
   const t=e.target.closest('[data-mk]');if(!t||sel<0)return;const v=t.dataset.mk,b=song.bars[sel];snapBar(sel);
   if(['rs','re','fin'].includes(v))b[v]=!b[v];else{const s=v==='In'?'Intro':v;b.sec=b.sec===s?'':s}
@@ -561,13 +576,13 @@ $('padPrev').onclick=()=>{if(addChords()&&sel>0)select(sel-1)};
 $('padNext').onclick=()=>{if(addChords()){if(sel>=song.bars.length-1){song.bars.push(...blank(4));renderChart();touch()}select(sel+1)}};
 $('padDone').onclick=()=>{addChords();closePad()};
 function select(i){
-  const old=sel;sel=i;if(old>=0&&barEl(old))barEl(old).classList.remove('sel');
+  const old=sel;sel=i;editAt=-1;if(old>=0&&barEl(old))barEl(old).classList.remove('sel');
   barEl(i).classList.add('sel');$('pad').hidden=false;$('main').style.paddingBottom=$('pad').offsetHeight+20+'px';
   updatePad();barEl(i).scrollIntoView({block:'center',behavior:'smooth'});
 }
 function updatePad(){
   if(sel<0||$('pad').hidden)return;const b=song.bars[sel];$('padBar').textContent='Bar '+(sel+1);
-  $('padChips').innerHTML=b.c.length?b.c.map((s,k)=>`<button class="chip" data-x="${k}" aria-label="Remove ${esc(s)}">${esc(trChord(s,song.tr,useFlats()))}<span>×</span></button>`).join(''):'<span style="color:var(--soft);align-self:center">No chords yet — an empty bar repeats the last chord</span>';
+  $('padChips').innerHTML=b.c.length?b.c.map((s,k)=>`<span class="chip" data-x="${k}"><button class="e" aria-label="Edit ${esc(s)}">${esc(trChord(s,song.tr,useFlats()))}</button><button class="del e" aria-label="Delete ${esc(s)}"><span>×</span></button></span>`).join(''):'<span style="color:var(--soft);align-self:center">No chords yet — an empty bar repeats the last chord</span>';
   keyMarks();
 }
 function closePad(){$('pad').hidden=true;$('main').style.paddingBottom='';if(sel>=0&&barEl(sel))barEl(sel).classList.remove('sel');sel=-1}
@@ -661,7 +676,8 @@ function chartPicture(){
     if(b.sec){g.fillStyle='#e5322d';g.fillRect(x-22,y-30,44,30);g.fillStyle='#fff';g.font='bold 20px -apple-system,system-ui,sans-serif';g.textAlign='center';g.fillText(b.sec.slice(0,5),x,y-8)}
     const n=b.c.length;g.fillStyle='#111';g.textAlign='center';
     b.c.forEach((sym,k)=>{const t=trChord(sym,song.tr,fl),m=t.match(/^([A-G][#b]?)(.*?)(\/[A-G][#b]?)?$/)||[t,t,'',''];const sz=(n>2?38:56)*set.size,bw=set.bold?'bold ':'',cx=x+cw*(k+.5)/n,cy=y+ch/2+sz*.35;
-      const root=m[1].replace('b','♭').replace('#','♯'),q=(m[2]||'').replace(/^maj7/,'Δ7').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^m(?!a)/,'–').replace(/b/g,'♭').replace(/#/g,'♯'),bs=(m[3]||'').replace('b','♭').replace('#','♯');
+      let root=m[1].replace('b','♭').replace('#','♯'),q=(m[2]||'').replace(/^maj7/,'Δ7').replace(/^maj$/,'Δ').replace(/^m7b5/,'ø7').replace(/^dim7/,'o7').replace(/^dim/,'o').replace(/^mmaj7/,'m(Δ7)').replace(/^-/,'m').replace(/b/g,'♭').replace(/#/g,'♯'),bs=(m[3]||'').replace('b','♭').replace('#','♯');
+      if(/^m(?!a|\()/.test(q)){root+='m';q=q.slice(1)}
       g.font=bw+sz+'px '+hand;const w1=g.measureText(root).width;g.font=bw+sz*.6+'px '+hand;const w2=g.measureText(q).width;g.font=bw+sz*.72+'px '+hand;const w3=g.measureText(bs).width;
       let sx=cx-(w1+w2+w3)/2;g.textAlign='left';g.font=bw+sz+'px '+hand;g.fillText(root,sx,cy);sx+=w1;g.font=bw+sz*.6+'px '+hand;g.fillText(q,sx,cy-sz*.38);sx+=w2;g.font=bw+sz*.72+'px '+hand;g.fillText(bs,sx,cy)});
   });
