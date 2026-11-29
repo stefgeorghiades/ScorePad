@@ -827,7 +827,7 @@ function recognizePending(){
     pendSet.clear();if(!st.length)return;
     const hs=st.map(s=>s.y1-s.y0).sort((a,c)=>a-c),Hm=Math.max(16,hs[Math.floor(hs.length*.75)]);
     const touched=new Set(),snapped=new Set();
-    window.__st=st.slice().sort((a,c)=>a.x0-c.x0);window.__Hm=Hm;    const __c=readBar(st,Hm);window.__c=__c.map(c=>c.t+(c.unsure?'?':''));__c.forEach(c=>{
+    readBar(st,Hm).forEach(c=>{
       if(c.unsure){c.strokes.forEach(x=>{failed.add(x.s);touched.add(x.i)});return}
       // which bar and beat: where the chord starts
       let bi=bars[0];for(const i of bars){const R=barEl(i).getBoundingClientRect();if(c.x0+R0.left>=R.left-4)bi=i}
