@@ -98,7 +98,6 @@ body.guides .bar{background-image:repeating-linear-gradient(to right,transparent
 .ch .mi{font-size:.78em}
 .cw{position:relative}
 .rw{display:none;position:absolute;left:0;border:0;margin:0;padding:0 8px;background:transparent;color:transparent;caret-color:transparent;font:22px -apple-system,system-ui,sans-serif;z-index:3;outline:none;-webkit-appearance:none;border-radius:8px}
-body.t-auto .rw{display:block}
 body.t-auto .rw:focus{background:light-dark(#2a5bd70a,#ffffff0a)}
 #ov{position:absolute;left:-16px;top:-12px;width:calc(100% + 32px);height:calc(100% + 40px);pointer-events:none;z-index:6}
 body.t-draw #ov{pointer-events:auto;touch-action:pan-x pan-y}body.t-draw.fd #ov{touch-action:none}
@@ -112,6 +111,15 @@ body.t-text .nt:focus{border-bottom-color:var(--red);background:var(--redSoft)}
 .sw.hl{border-radius:8px;opacity:.75}
 .sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--red)}
 .sec.long{transform:none;left:-2px}
+.hwbox{width:min(640px,100%)}
+.hwgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.hwk{min-width:48px;height:48px;border:1px solid var(--faint);border-radius:10px;background:var(--bg);color:var(--ink);font:24px "Noteworthy","Marker Felt",cursive;position:relative}
+.hwk small{position:absolute;right:3px;bottom:1px;font:600 10px -apple-system,system-ui,sans-serif;color:var(--soft)}
+.hwk.ok{border-color:#1d9a4c}.hwk.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.hwpad{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hwtarget{font:64px/1 "Noteworthy","Marker Felt",cursive;min-width:90px;text-align:center}
+.hwtarget small{display:block;font:600 13px -apple-system,system-ui,sans-serif;color:var(--soft);margin-top:6px}
+#hwc{width:260px;height:260px;border-radius:14px;background:#fff;touch-action:none;border:2px solid var(--faint)}
 .dsep{width:1px;height:28px;background:#ffffff30;margin:0 4px}
 .dpal .ib[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
 .mrow{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px}
@@ -232,6 +240,7 @@ body.t-type .bar{cursor:pointer}
   <hr>
   <button data-m="addrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add 4 bars</button>
   <button data-m="delrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Remove last 4 bars</button>
+  <button data-m="teach"><svg viewBox="0 0 24 24"><path d="M3 20l3-1 8-8-2-2-8 8-1 3z"/><path d="M15 4l5 5M14 14h7M17.5 10.5v7"/></svg>Teach ScorePad my handwriting</button>
   <button data-m="clearink"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear all handwriting</button>
   <hr>
   <button data-m="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy song (to send to the band)</button>
@@ -445,23 +454,23 @@ function strokeOn(g,s,W,H,col){
 function drawBar(i){
   const el=barEl(i);if(!el)return;const c=el.querySelector('canvas'),g=c.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const col=penColor();
-  for(const s of song.bars[i].ink)strokeOn(g,s,c.width,c.height,col);
+  for(const s of song.bars[i].ink)strokeOn(g,s,c.width,c.height,failed.has(s)?'#e5322d':col);
 }
 
 /* ---------- pencil input ---------- */
 let cur=null;
-$('sheet').addEventListener('touchstart',e=>{if(['write','erase','draw'].includes(tool)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
+$('sheet').addEventListener('touchstart',e=>{if(['write','erase','draw','auto'].includes(tool)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
 $('sheet').addEventListener('touchmove',e=>{if((cur||dcur)&&[...e.touches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false});
 const canDraw=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(finger&&e.pointerType==='touch');
 chart.addEventListener('pointerdown',e=>{
-  if(!['write','erase'].includes(tool)||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;
+  if(!['write','erase','auto'].includes(tool)||!canDraw(e))return;const c=e.target.closest('canvas');if(!c)return;if(tool==='auto'){if(!hwReady()){hwPrompt();return}clearTimeout(recT)}
   const i=+c.parentElement.dataset.i;e.preventDefault();c.setPointerCapture(e.pointerId);
   cur={i,c,id:e.pointerId,pts:[],erased:[],g:c.getContext('2d'),col:penColor()};addPt(e);
 });
 chart.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (list.length?list:[e]))addPt(ev)});
 const endStroke=e=>{
   if(!cur||e.pointerId!==cur.id)return;const b=song.bars[cur.i];
-  if(tool==='write'&&cur.pts.length){b.ink.push(cur.pts);pushUndo({t:'ink',i:cur.i,s:cur.pts});touch()}
+  if((tool==='write'||tool==='auto')&&cur.pts.length){b.ink.push(cur.pts);pushUndo({t:'ink',i:cur.i,s:cur.pts});touch();if(tool==='auto'){pend.push({i:cur.i,s:cur.pts});pendSet.add(cur.pts);clearTimeout(recT);recT=setTimeout(recognizePending,850)}}
   if(tool==='erase'&&cur.erased.length){pushUndo({t:'erase',i:cur.i,list:cur.erased});touch()}
   cur=null;
 };
@@ -503,7 +512,7 @@ function setTool(t){
   bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Just keep writing chords along a row with Apple Pencil — each one drops into the bar and beat where you wrote it. Drag a chord to move it, tap it to edit, drag it out of the bar to delete. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='auto'?'Write chords in the bars with Apple Pencil, as fast as you like. When you pause they turn into typed chords on the beat where you wrote them. Red ink = not sure: add to it, or erase it and write again. Drag a chord to move it, tap to edit.':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
@@ -739,6 +748,112 @@ $('sSec').onchange=()=>{const b=song.bars[cb],v=$('sSec').value;
    const i=[...chart.children].findIndex(el=>{const R=el.getBoundingClientRect();return e.clientX>=R.left&&e.clientX<=R.right&&e.clientY>=R.top-6&&e.clientY<=R.bottom+6});if(i>=0)setCB(i)},true)}
 new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');bodyCls()}).observe(document.querySelector('.top'));
 
+/* ---------- Handwriting reader (learns your writing, runs offline) ---------- */
+const HW_CORE=[['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['G','G'],['b','♭ flat'],['#','♯ sharp'],['m','m (minor)'],['Δ','Δ (maj)'],['ø','ø (half-dim)'],['o','o (dim)'],['+','+ (aug)'],['/','/ (slash)'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['9','9']];
+const HW_EXTRA=[['-','– (minor)'],['s','s (sus)'],['u','u (sus)'],['a','a (add)'],['d','d (add)']];
+const HW_N=32;let hw={s:{}},hwT=null,failed=new WeakSet(),pend=[],pendSet=new Set(),recT;
+try{const o=JSON.parse(localStorage.getItem('scorepad.hw')||'null');if(o&&o.s)hw=o}catch(e){}
+const hwSave=()=>{try{localStorage.setItem('scorepad.hw',JSON.stringify(hw))}catch(e){toast('Couldn’t save handwriting samples')}hwT=null};
+const hwReady=()=>HW_CORE.filter(([k])=>(hw.s[k]||[]).length).length>=15;
+function hwPrompt(){confirmDlg('Teach ScorePad your handwriting first','Write each chord symbol twice (about 2 minutes). After that, Auto turns your written chords into typed ones by itself — no internet needed.','Start',()=>hwTrainer())}
+// $P point-cloud recognizer
+function cloud(strokes){
+  let P=[];strokes.forEach((st,id)=>{for(let k=0;k<st.length;k+=2)P.push({x:st[k],y:st[k+1],id})});
+  if(!P.length)return null;
+  let L=0;for(let i=1;i<P.length;i++)if(P[i].id===P[i-1].id)L+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);
+  let R;
+  if(L<1e-3){const cx=P.reduce((a,p)=>a+p.x,0)/P.length,cy=P.reduce((a,p)=>a+p.y,0)/P.length;R=Array.from({length:HW_N},()=>({x:cx,y:cy,id:0}))}
+  else{const I=L/(HW_N-1);let D=0;R=[{...P[0]}];const Q=P.map(p=>({...p}));
+    for(let i=1;i<Q.length;i++){if(Q[i].id!==Q[i-1].id)continue;const d=Math.hypot(Q[i].x-Q[i-1].x,Q[i].y-Q[i-1].y);
+      if(D+d>=I&&d>0){const t=(I-D)/d,q={x:Q[i-1].x+t*(Q[i].x-Q[i-1].x),y:Q[i-1].y+t*(Q[i].y-Q[i-1].y),id:Q[i].id};R.push(q);Q.splice(i,0,q);D=0}else D+=d}
+    while(R.length<HW_N)R.push({...Q[Q.length-1]});R.length=HW_N}
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;R.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});
+  const sz=Math.max(x1-x0,y1-y0)||1;R=R.map(p=>({x:(p.x-x0)/sz,y:(p.y-y0)/sz,id:p.id}));
+  const cx=R.reduce((a,p)=>a+p.x,0)/HW_N,cy=R.reduce((a,p)=>a+p.y,0)/HW_N;
+  return{pts:R.map(p=>({x:p.x-cx,y:p.y-cy})),n:strokes.length,ar:(x1-x0+1e-3)/(y1-y0+1e-3)};
+}
+function cdist(a,b,start){const n=a.length,m=new Uint8Array(n);let sum=0,i=start;do{let mn=Infinity,ix=0;for(let j=0;j<n;j++)if(!m[j]){const d=(a[i].x-b[j].x)**2+(a[i].y-b[j].y)**2;if(d<mn){mn=d;ix=j}}m[ix]=1;sum+=(1-((i-start+n)%n)/n)*Math.sqrt(mn);i=(i+1)%n}while(i!==start);return sum}
+function pdist(a,b){const step=Math.floor(Math.sqrt(HW_N));let mn=Infinity;for(let i=0;i<HW_N;i+=step)mn=Math.min(mn,cdist(a.pts,b.pts,i),cdist(b.pts,a.pts,i));
+  return mn+0.25*Math.abs(a.n-b.n)+0.6*Math.abs(Math.log(a.ar)-Math.log(b.ar))}
+let hwC=null,hwMu=3;
+function hwModel(){
+  if(hwC)return hwC;hwC=[];Object.entries(hw.s).forEach(([sym,arr])=>arr.forEach(sm=>{const c=cloud(sm);if(c)hwC.push({sym,c})}));
+  const ds=[];hwC.forEach((t,i)=>{let mn=Infinity;hwC.forEach((u,j)=>{if(i!==j&&u.sym===t.sym)mn=Math.min(mn,pdist(t.c,u.c))});if(mn<Infinity)ds.push(mn)});
+  hwMu=ds.length?ds.reduce((a,c)=>a+c,0)/ds.length:3;return hwC;
+}
+function classify(strokes){const c=cloud(strokes);if(!c)return[];const best={};hwModel().forEach(t=>{const d=pdist(c,t.c);if(best[t.sym]==null||d<best[t.sym])best[t.sym]=d});return Object.entries(best).map(([sym,d])=>({sym,d})).sort((a,b)=>a.d-b.d)}
+// strokes (px) in one bar -> characters (DP over stroke groupings) -> chords split at root letters
+function readBar(st,Hm){
+  st=st.slice().sort((a,b)=>a.x0-b.x0);const n=st.length,dp=[0],bk=[],cache={};
+  for(let i=1;i<=n;i++){dp[i]=Infinity;
+    for(let k=1;k<=Math.min(4,i);k++){let ok=true,mx=st[i-k].x1;for(let t=i-k+1;t<i;t++){if(st[t].x0>mx+0.12*Hm){ok=false;break}mx=Math.max(mx,st[t].x1)}if(!ok)continue;
+      const key=(i-k)+'-'+i,r=cache[key]||(cache[key]=classify(st.slice(i-k,i).map(s=>s.p)));if(!r.length)continue;
+      const c=dp[i-k]+r[0].d+(k-1)*0.25*hwMu;if(c<dp[i]){dp[i]=c;bk[i]={k,r}}}}
+  const groups=[];for(let i=n;i>0;){const b=bk[i];if(!b)return[];const g=st.slice(i-b.k,i);groups.unshift({r:b.r,g,x0:Math.min(...g.map(s=>s.x0)),x1:Math.max(...g.map(s=>s.x1))});i-=b.k}
+  const isL=x=>/^[A-G]$/.test(x),lim=2.6*hwMu+0.4,chords=[];let cur=null,prev='',lastX1=-1e9;
+  groups.forEach(G=>{
+    const bestL=G.r.find(x=>isL(x.sym)),bestN=G.r.find(x=>!isL(x.sym)),gap=G.x0-lastX1;
+    const tall=Math.max(...G.g.map(x=>x.y1))-Math.min(...G.g.map(x=>x.y0))>0.78*Hm;
+    let start=!cur||(prev!=='/'&&bestL&&(!bestN||bestL.d<=bestN.d||(tall&&bestN&&bestN.sym==='o'&&bestL.d<bestN.d+1.2*hwMu)||gap>0.9*Hm));
+    const pick=(!cur||start||prev==='/')?(bestL||G.r[0]):(bestN||G.r[0]);
+    if(start){cur={x0:G.x0,t:'',syms:[],strokes:[],unsure:false};chords.push(cur);prev=''}
+    if(pick.d>lim)cur.unsure=true;cur.strokes.push(...G.g);lastX1=G.x1;
+    let t=pick.sym;if(t==='Δ')t='maj';else if(t==='o')t='dim';else if(t==='-')t='m';
+    if(!(prev==='ø'&&t==='7'))cur.t+=t;prev=pick.sym});
+  chords.forEach(c=>{c.t=c.t.replace(/ø/g,'m7b5');if(!parseChord(c.t))c.unsure=true});
+  return chords;
+}
+// read a whole row (4 bars) at once, so a chord that runs over a bar line still reads correctly
+function recognizePending(){
+  if(!pend.length)return;const rows={};pend.forEach(p=>{const r=Math.floor(p.i/4);(rows[r]=rows[r]||new Set()).add(p.i)});pend=[];
+  Object.keys(rows).forEach(r=>{r=+r;const bars=[];for(let i=r*4;i<Math.min(song.bars.length,r*4+4);i++)bars.push(i);
+    const R0=barEl(bars[0]).getBoundingClientRect(),st=[];
+    bars.forEach(i=>{const el=barEl(i),b=song.bars[i];if(!el)return;const R=el.getBoundingClientRect();
+      b.ink.forEach(s=>{if(!(rows[r].has(i)&&!failed.has(s)&&pendSet.has(s))&&!failed.has(s))return;
+        const p=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<s.length;k+=3){const x=R.left-R0.left+s[k]/1000*R.width,y=s[k+1]/1000*R.height;p.push(x,y);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+        st.push({s,i,p,x0,x1,y0,y1})})});
+    pendSet.clear();if(!st.length)return;
+    const hs=st.map(s=>s.y1-s.y0).sort((a,c)=>a-c),Hm=Math.max(16,hs[Math.floor(hs.length*.75)]);
+    const touched=new Set(),snapped=new Set();
+    readBar(st,Hm).forEach(c=>{
+      if(c.unsure){c.strokes.forEach(x=>{failed.add(x.s);touched.add(x.i)});return}
+      // which bar and beat: where the chord starts
+      let bi=bars[0];for(const i of bars){const R=barEl(i).getBoundingClientRect();if(c.x0+R0.left>=R.left-4)bi=i}
+      const R=barEl(bi).getBoundingClientRect(),n=nbOf(bi),beat=Math.max(0,Math.min(n-1,Math.floor((c.x0+R0.left-R.left)/R.width*n)));
+      [bi,...c.strokes.map(x=>x.i)].forEach(i=>{if(!snapped.has(i)){snapBar(i);snapped.add(i)}});
+      setBeat(song.bars[bi],n,beat,toStore(c.t));touched.add(bi);
+      c.strokes.forEach(x=>{const ink=song.bars[x.i].ink,k=ink.indexOf(x.s);if(k>=0)ink.splice(k,1);failed.delete(x.s);touched.add(x.i)})});
+    touched.forEach(i=>{refreshBar(i);drawBar(i)});if(snapped.size)touch();
+  });
+}
+// trainer
+function hwTrainer(){
+  const all=HW_CORE.concat(HW_EXTRA);let curK=null,strokes=[],live=null,autoT;
+  openDlg(`<div class="hwbox"><h2>Teach ScorePad your handwriting</h2><p>Write each symbol the way you write chords — twice each is enough. Green = done. Tap any symbol to add more samples. Extras are only needed if you write sus, add or a minus sign.</p>
+  <div class="hwgrid" id="hwg"></div>
+  <div class="hwpad"><div class="hwtarget" id="hwt">–<small>tap Start</small></div><canvas id="hwc" width="520" height="520"></canvas>
+  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" id="hwNext">Start</button><button class="btn" id="hwClr">Clear</button><button class="btn" id="hwSkip">Skip</button></div></div>
+  <div class="acts"><button class="btn" id="hwReset">Start over</button><span class="grow"></span><button class="btn primary" id="hwDone">Done</button></div></div>`);
+  const cv=$('hwc'),g=cv.getContext('2d');
+  const grid=()=>{$('hwg').innerHTML=all.map(([k,l],ix)=>`<button class="hwk${(hw.s[k]||[]).length>=2?' ok':''}${k===curK?' cur':''}" data-k="${esc(k)}" title="${esc(l)}">${esc(k==='b'?'♭':k==='#'?'♯':k)}<small>${(hw.s[k]||[]).length}</small>${ix===HW_CORE.length?'':''}</button>`).join('')};
+  const clear=()=>{strokes=[];g.fillStyle='#fff';g.fillRect(0,0,520,520);g.strokeStyle='#e6e6e6';g.lineWidth=2;g.beginPath();g.moveTo(20,390);g.lineTo(500,390);g.stroke()};
+  const show=k=>{curK=k;const l=(all.find(x=>x[0]===k)||[k,k])[1];$('hwt').innerHTML=`${esc(k==='b'?'♭':k==='#'?'♯':k)}<small>${esc(l)} · ${(hw.s[k]||[]).length} saved</small>`;$('hwNext').textContent='Save';clear();grid()};
+  const nextTodo=()=>{const t=all.slice(0,HW_CORE.length).find(([k])=>(hw.s[k]||[]).length<2);return t?t[0]:null};
+  const save=()=>{if(!curK||!strokes.length)return false;(hw.s[curK]=hw.s[curK]||[]).push(strokes.map(s=>s.map(Math.round)));hwC=null;hwSave();return true};
+  const advance=()=>{const had=curK;if(save()){const n=(hw.s[had]||[]).length;if(n<2){show(had);return}}const t=nextTodo();if(t)show(t);else{curK=null;$('hwt').innerHTML='✓<small>All core symbols done</small>';$('hwNext').textContent='Start';clear();grid()}};
+  cv.onpointerdown=e=>{if(!curK){toast('Tap Start or a symbol first');return}e.preventDefault();cv.setPointerCapture(e.pointerId);clearTimeout(autoT);const R=cv.getBoundingClientRect(),f=520/R.width;live=[(e.clientX-R.left)*f,(e.clientY-R.top)*f];strokes.push(live)};
+  cv.onpointermove=e=>{if(!live)return;const R=cv.getBoundingClientRect(),f=520/R.width,L=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of (L.length?L:[e])){const x=(ev.clientX-R.left)*f,y=(ev.clientY-R.top)*f;g.strokeStyle='#111';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(live[live.length-2],live[live.length-1]);g.lineTo(x,y);g.stroke();live.push(x,y)}};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!live)return;live=null;clearTimeout(autoT);autoT=setTimeout(advance,1100)};
+  $('hwNext').onclick=()=>{clearTimeout(autoT);if(!curK){const t=nextTodo()||all[0][0];show(t)}else advance()};
+  $('hwClr').onclick=()=>{clearTimeout(autoT);clear()};
+  $('hwSkip').onclick=()=>{clearTimeout(autoT);const ix=all.findIndex(x=>x[0]===curK);show(all[(ix+1)%all.length][0])};
+  $('hwg').onclick=e=>{const t=e.target.closest('[data-k]');if(t){clearTimeout(autoT);show(t.dataset.k)}};
+  $('hwReset').onclick=()=>{if(!Object.keys(hw.s).length)return;hw={s:{}};hwC=null;hwSave();curK=null;show(all[0][0])};
+  $('hwDone').onclick=()=>{clearTimeout(autoT);closeDlg();if(hwReady())toast('Done — switch to Auto and write chords in the bars')};
+  grid();clear();
+}
+
 /* ---------- chord keypad ---------- */
 const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
 let ks={r:'',a:'',q:'',slash:false,b:'',ba:''},editAt=-1,selBeat=0;
@@ -836,6 +951,7 @@ $('moreBtn').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden}
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#menu'))$('menu').hidden=true});
 $('menu').onclick=e=>{
   const t=e.target.closest('[data-m]');if(!t)return;const m=t.dataset.m;$('menu').hidden=true;
+  if(m==='teach')hwTrainer();
   if(m==='finger'){finger=!finger;$('fingerLbl').textContent='Draw with finger: '+(finger?'on':'off');setTool(tool==='type'?'draw':tool)}
   if(m==='addrow')$('addRow').onclick();
   if(m==='delrow'){if(song.bars.length<=4)return;const last=song.bars.slice(-4);const go=()=>{snap();song.bars.splice(-4);if(sel>=song.bars.length)closePad();renderChart();touch()};
