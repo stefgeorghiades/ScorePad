@@ -55,7 +55,6 @@ body.side .sidep{display:flex}
 .sbtn small{font:600 11px/1.1 -apple-system,system-ui,sans-serif;color:var(--soft)}
 .sbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.sbtn.on small{color:var(--paper)}
 .bar.cb::before{content:"";position:absolute;inset:-5px -3px;border:2px dashed var(--red);border-radius:6px;opacity:.55;pointer-events:none;z-index:1}
-.sc.wide{left:0!important;width:100%!important;z-index:5;background:light-dark(#2a5bd712,#ffffff12)!important}
 .sc::placeholder{color:var(--soft);font:600 13px -apple-system,system-ui,sans-serif}
 .sheet{max-width:1180px;margin:0 auto;background:var(--paper);position:relative}
 .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-bottom:22px}
@@ -79,9 +78,13 @@ body.fd .bar canvas{touch-action:none}
 .ch>span{position:absolute;top:50%;transform:translateY(-50%)}
 .ch.t{font-size:calc(clamp(19px,2.8vw,32px)*var(--chs))}
 body.bold .ch{font-weight:700;-webkit-text-stroke:.045em currentColor}
-.sc{display:none;position:absolute;top:3px;bottom:3px;border:0;border-radius:6px;background:transparent;color:var(--pen);font:24px "Noteworthy","Marker Felt",cursive;text-align:left;padding:0 6px;z-index:3;outline:none;-webkit-appearance:none}
+.sc{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;caret-color:transparent;font:24px -apple-system,system-ui,sans-serif;z-index:3;outline:none;-webkit-appearance:none;padding:0}
 body.t-auto .sc{display:block}
-body.t-auto .sc:focus{background:light-dark(#2a5bd70d,#ffffff0d);box-shadow:inset 0 0 0 1.5px var(--pen)}
+body.t-auto .sc:focus{background:light-dark(#2a5bd70a,#ffffff0a)}
+body.t-auto .ch>span{pointer-events:auto;z-index:4;touch-action:none;cursor:grab;padding:4px 6px;margin:-4px -6px;border-radius:8px}
+.ch>span.drag{z-index:9;background:var(--red);color:#fff;cursor:grabbing;transition:none}
+.bar .tgt{position:absolute;top:4px;bottom:4px;width:calc(100%/var(--nb));background:var(--red);opacity:.18;border-radius:6px;pointer-events:none;z-index:1}
+.bar.del{box-shadow:inset 0 0 0 2px var(--red)}
 .sc.bad{color:var(--red)}
 .bar .ch span.hid{visibility:hidden}
 body.guides .bar{background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(100%/var(--nb) - 1.5px),var(--guide) calc(100%/var(--nb) - 1.5px),var(--guide) calc(100%/var(--nb)));background-size:100% 22%;background-position:0 100%;background-repeat:no-repeat}
@@ -389,7 +392,7 @@ function tight(b,i){const n=nbOf(i),L=norm(b,n);return n>=3&&L.some((x,k)=>k&&x.
 function barInner(b,i){
   const n=nbOf(i),t=TSA[i]||{},ts=t.show?t.ts.split('/'):null;
   return `<div class="ch">${chordsHTML(b,i)}</div>${ts?`<span class="tsg"${b.rs?' style="left:16px"':''}><span>${ts[0]}</span><span>${ts[1]}</span></span>`:''}${b.sec?`<span class="sec${b.sec.length>2?' long':''}">${esc(b.sec)}</span>`:''}${b.end?`<span class="endg" style="${b.sec?'padding-left:22px':''}">${b.end==='1'?'1.':'2.'}</span>`:''}${b.rx?`<span class="rx">×${b.rx}</span>`:''}${b.rs?'<span class="dots s"></span>':''}${b.re?'<span class="dots e"></span>':''}<span class="num">${i+1}</span>`+
-  Array.from({length:n},(_,k)=>`<input class="sc" data-b="${k}" style="left:${k*100/n}%;width:${100/n}%" aria-label="Bar ${i+1} beat ${k+1}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">`).join('')+
+  `<input class="sc" aria-label="Write chords in bar ${i+1}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">`+
   `<input class="nt" value="${esc(b.n||'')}" placeholder="Message…" aria-label="Message under bar ${i+1}" autocomplete="off" spellcheck="false" enterkeyhint="done">`;
 }
 const barCls=(b,i)=>`bar${i===cb?' cb':''}${b.rs?' rsb':''}${b.re?' reb':''}${b.dbl?' dbl':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
@@ -486,7 +489,7 @@ function setTool(t){
   bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Write a chord on its beat with Apple Pencil — the iPad turns it into typed chords. You can also write 3/4, ||: or :|| in a bar. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='auto'?'Write a chord anywhere in a bar with Apple Pencil — it becomes typed on the beat where you started. Drag a chord to move it, tap it to edit, drag it out of the bar to delete. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
@@ -524,34 +527,77 @@ function scribbleTokens(raw){
 }
 const scT=new WeakMap();
 function origFlats(){const k=keyPc(song.key);return k.minor?![4,11,6,1,8].includes(k.pc):![7,2,9,4,11,6].includes(k.pc)}
-chart.addEventListener('focusin',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;
-  const bar=inp.closest('.bar'),i=+bar.dataset.i,k=+inp.dataset.b,x=norm(song.bars[i],nbOf(i)).find(x=>x.pos===k);
-  inp.value=x?trChord(x.s,song.tr,useFlats()):'';inp.dataset.orig=inp.value;inp.classList.remove('bad');
-  const sp=bar.querySelector(`.ch span[data-b="${k}"]`);if(sp)sp.classList.add('hid');
-  inp.classList.add('wide');inp.placeholder='Beat '+(k+1);setCB(i);
-  try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}});
-function commitScribble(inp,final){
+// --- Auto: write anywhere in a bar; the chord lands on the beat where the Pencil started ---
+const penX=new Map();
+const notePen=e=>{if(tool!=='auto')return;const bar=e.target.closest&&e.target.closest('.bar');if(!bar||!e.target.classList.contains('sc'))return;
+  const R=bar.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX);const i=+bar.dataset.i;if(!penX.has(i))penX.set(i,(x-R.left)/R.width)};
+chart.addEventListener('pointerdown',notePen,true);chart.addEventListener('touchstart',notePen,{capture:true,passive:true});
+chart.addEventListener('focusin',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.value='';inp.classList.remove('bad');setCB(+inp.closest('.bar').dataset.i)});
+function commitScribble(inp){
   clearTimeout(scT.get(inp));const bar=inp.closest('.bar');if(!bar||!inp.isConnected)return;
-  const i=+bar.dataset.i,b=song.bars[i],k=+inp.dataset.b,n=nbOf(i);let v=inp.value.trim();
-  if(v===(inp.dataset.orig||'').trim()){if(final){inp.value='';const sp=bar.querySelector(`.ch span[data-b="${k}"]`);if(sp)sp.classList.remove('hid')}return}
-  // marks written with the Pencil: time signature, repeats, ×N
+  const i=+bar.dataset.i,b=song.bars[i],n=nbOf(i);let v=inp.value.trim();if(!v){penX.delete(i);return}
   let ts=null,rs=false,re=false,rx=0;const tm=v.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
   if(tm&&SLOTS[tm[1]+'/'+tm[2]]){ts=tm[1]+'/'+tm[2];v=v.replace(tm[0],' ')}
   if(/\|\|?\s*:/.test(v)){rs=true;v=v.replace(/\|\|?\s*:/,' ')}
   if(/:\s*\|\|?/.test(v)){re=true;v=v.replace(/:\s*\|\|?/,' ')}
   const xm=v.match(/[x×X]\s*([2-9])\b/);if(xm){rx=+xm[1];v=v.replace(xm[0],' ')}
   const toks=scribbleTokens(v),bad=toks.find(t=>!parseChord(t));
-  if(bad){inp.classList.add('bad');toast(`Couldn’t read “${bad}” — scratch it out and write it again`);return}
-  if(k+toks.length>n){inp.classList.add('bad');toast(`Only ${n} beats in this bar`);return}
+  if(bad){inp.value='';penX.delete(i);toast(`Couldn’t read “${bad}” — write it again`);return}
+  // which beat? where the Pencil started; otherwise the first free beat
+  const L=norm(b,n),fx=penX.get(i);penX.delete(i);
+  let beat=fx!=null?Math.max(0,Math.min(n-1,Math.floor(fx*n))):(()=>{let f=0;while(L.some(x=>x.pos===f)&&f<n-1)f++;return f})();
+  let pos;
+  if(toks.length>1&&!L.length&&beat===0)pos=defPos(toks.length,n);else pos=toks.map((_,j)=>beat+j);
+  if(pos.some(p=>p>=n)){inp.value='';toast(`Only ${n} beats in this bar`);return}
   snapBar(i);const fl=origFlats(),sh=song.tr?(12-song.tr)%12:0;
-  if(!toks.length&&!ts&&!rs&&!re&&!rx)setBeat(b,n,k,null);
-  toks.forEach((t,j)=>setBeat(b,n,k+j,trChord(t.replace(/^([A-G][#b]?)-/,'$1m'),sh,fl)));
+  toks.forEach((t,j)=>setBeat(b,n,pos[j],trChord(t.replace(/^([A-G][#b]?)-/,'$1m'),sh,fl)));
   if(rs)b.rs=true;if(re)b.re=true;if(rx)b.rx=rx;
-  if(ts){b.ts=ts;renderChart()}else refreshBar(i);touch();
+  inp.value='';if(ts){b.ts=ts;renderChart()}else refreshBar(i);touch();
 }
-chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;inp.classList.remove('bad');clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp,false),1600))});
-chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc')){e.target.classList.remove('wide');e.target.placeholder='';commitScribble(e.target,true)}});
+chart.addEventListener('input',e=>{const inp=e.target;if(!inp.classList||!inp.classList.contains('sc'))return;clearTimeout(scT.get(inp));scT.set(inp,setTimeout(()=>commitScribble(inp),900))});
+chart.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('sc')&&e.key==='Enter'){e.preventDefault();commitScribble(e.target)}});
+chart.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('sc'))commitScribble(e.target)});
+
+// --- drag a typed chord to another beat (Pencil or finger); tap it to edit; drag it out of the bar to delete ---
+let dg=null;
+chart.addEventListener('pointerdown',e=>{
+  if(tool!=='auto')return;const sp=e.target.closest('.ch>span');if(!sp)return;
+  e.preventDefault();e.stopPropagation();const bar=sp.closest('.bar');
+  dg={sp,bar,i:+bar.dataset.i,from:+sp.dataset.b,x0:e.clientX,y0:e.clientY,id:e.pointerId,moved:false,R:bar.getBoundingClientRect()};
+  sp.setPointerCapture(e.pointerId);
+},true);
+chart.addEventListener('pointermove',e=>{
+  if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x0,dy=e.clientY-dg.y0;
+  if(!dg.moved&&Math.abs(dx)+Math.abs(dy)<8)return;
+  if(!dg.moved){dg.moved=true;dg.sp.classList.add('drag');dg.tg=document.createElement('span');dg.tg.className='tgt';dg.bar.appendChild(dg.tg)}
+  dg.sp.style.transform=`translate(${dx}px,calc(-50% + ${dy}px))`;
+  const out=Math.abs(e.clientY-(dg.R.top+dg.R.height/2))>dg.R.height*0.9;dg.bar.classList.toggle('del',out);
+  const n=nbOf(dg.i),k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-dg.R.left)/dg.R.width*n)));dg.to=k;
+  dg.tg.style.left=`${k*100/n}%`;dg.tg.style.display=out?'none':'';
+});
+const dgEnd=e=>{
+  if(!dg||e.pointerId!==dg.id)return;const d=dg;dg=null;d.bar.classList.remove('del');if(d.tg)d.tg.remove();
+  const b=song.bars[d.i],n=nbOf(d.i),L=norm(b,n),me=L.find(x=>x.pos===d.from);if(!me){refreshBar(d.i);return}
+  if(!d.moved){chordEdit(d.i,d.from);return}
+  const out=e.type==='pointerup'&&Math.abs(e.clientY-(d.R.top+d.R.height/2))>d.R.height*0.9;
+  snapBar(d.i);
+  if(out){setBeat(b,n,d.from,null);toast('Chord removed — Undo brings it back')}
+  else if(d.to!=null&&d.to!==d.from){const other=L.find(x=>x.pos===d.to);setBeat(b,n,d.from,other?other.s:null);setBeat(b,n,d.to,me.s)}
+  refreshBar(d.i);touch();
+};
+chart.addEventListener('pointerup',dgEnd);chart.addEventListener('pointercancel',dgEnd);
+function chordEdit(i,pos){
+  const b=song.bars[i],n=nbOf(i),x=norm(b,n).find(x=>x.pos===pos);if(!x)return;
+  openDlg(`<h2>Bar ${i+1}, beat ${pos+1}</h2><p>Write or type the chord.</p><input id="ceIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="width:100%;height:60px;border:1px solid var(--faint);border-radius:12px;padding:0 14px;font:30px 'Noteworthy','Marker Felt',cursive;background:var(--bg);color:var(--ink)">
+  <div class="acts"><button class="btn" id="ceDel">Delete</button><span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="ceOk">Save</button></div>`);
+  const inp=$('ceIn');inp.value=trChord(x.s,song.tr,useFlats());inp.focus();
+  const save=()=>{const t=scribbleTokens(inp.value.replace(/[△Δ∆]/g,'maj').replace(/[øØ]/g,'m7b5').replace(/[°º]/g,'dim'))[0];
+    if(!t){closeDlg();return}if(!parseChord(t)){toast(`“${t}” isn’t a chord I can read`);return}
+    snapBar(i);setBeat(b,n,pos,toStore(t));closeDlg();refreshBar(i);touch()};
+  $('ceOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
+  $('ceDel').onclick=()=>{snapBar(i);setBeat(b,n,pos,null);closeDlg();refreshBar(i);touch()};
+}
+const toStore=d=>trChord(d.replace(/♯/g,'#').replace(/♭/g,'b').replace(/^([A-G][#b]?)-/,'$1m'),song.tr?(12-song.tr)%12:0,origFlats());
 
 /* ---------- Text: messages under bars ---------- */
 const noteStart=new WeakMap();
