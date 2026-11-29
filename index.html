@@ -138,6 +138,27 @@ body.t-type .bar{cursor:pointer}
 .transport select{height:44px;border-radius:10px;border:0;background:#ffffff12;color:var(--barInk);padding:0 8px;font-size:16px;font-weight:600}
 .transport select option{color:#111}
 .tg[aria-pressed=false]{opacity:.45}
+.qdock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bar);color:var(--barInk);padding:6px max(1.5vw,8px) 10px;box-shadow:0 -14px 40px #0006;display:flex;flex-direction:column;gap:6px}
+.qtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qpos{font:700 16px -apple-system,system-ui,sans-serif;min-width:118px;padding:0 6px}
+.qpos small{display:block;font-weight:600;font-size:12px;opacity:.6}
+.qb{height:44px;min-width:46px;border:0;border-radius:10px;background:#ffffff14;color:var(--barInk);font:700 17px -apple-system,system-ui,sans-serif;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.qb[aria-pressed=true]{background:var(--red);color:#fff}
+.qrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch}
+.qrow::-webkit-scrollbar{display:none}
+.qrow>span{font:600 11px/1.1 -apple-system,system-ui,sans-serif;opacity:.55;width:52px;flex:none}
+.qc{height:50px;min-width:74px;flex:none;border:0;border-radius:12px;background:var(--barInk);color:var(--bar);font:700 24px/1 "Noteworthy","Marker Felt",cursive;padding:0 12px;white-space:nowrap}
+.qc sup{font-size:.62em;vertical-align:.5em}.qc .mi{font-size:.8em}.qc i{font-style:normal;font-size:.75em}
+.qc.alt{background:#ffffff1f;color:var(--barInk)}
+.qc:active{transform:scale(.94)}
+.qwrite{display:flex;gap:6px}
+.qwrite input{flex:1;height:58px;border:2px solid #ffffff30;border-radius:12px;background:#000;color:#fff;font:28px "Noteworthy","Marker Felt",cursive;padding:0 14px;outline:none}
+.qwrite input:focus{border-color:var(--red)}
+.qwrite input::placeholder{color:#ffffff60;font:600 15px -apple-system,system-ui,sans-serif}
+.qdock.min .qrow,.qdock.min .qwrite{display:none}
+.qcur{display:none;position:absolute;bottom:-5px;height:5px;width:calc(100%/var(--nb) - 6px);background:var(--red);border-radius:3px;z-index:3;pointer-events:none}
+body.t-quick .qcur{display:block}
+body.t-quick .bar{cursor:pointer}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--faint);box-shadow:0 -20px 50px #0003;padding:10px max(2vw,10px) 14px;max-height:62vh;overflow-y:auto}
 .padtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .padtop strong{font-size:18px;min-width:56px}
@@ -187,6 +208,7 @@ body.t-type .bar{cursor:pointer}
   <button class="ib" id="libBtn" aria-label="Songs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <span class="brand">Score<b>Pad</b></span>
   <div class="seg" role="group" aria-label="Tool">
+    <button data-tool="quick" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span class="lbtxt">Quick</span></button>
     <button data-tool="auto" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20l3-1 8-8-2-2-8 8-1 3z"/><path d="M14 20l3.5-9 3.5 9M15.3 17h4.4"/></svg><span class="lbtxt">Auto</span></button>
     <button data-tool="type" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span class="lbtxt">Type</span></button>
     <button data-tool="text" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10"/></svg><span class="lbtxt">Text</span></button>
@@ -267,6 +289,26 @@ body.t-type .bar{cursor:pointer}
 </main>
 
 
+<div class="qdock" id="qdock" hidden>
+  <div class="qtop">
+    <div class="qpos" id="qpos">Bar 1<small>Beat 1</small></div>
+    <button class="qb" id="qPrev" aria-label="Previous bar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="qb" id="qNext" aria-label="Next bar"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="qb" id="qSplit" aria-pressed="false" title="Two chords per bar">½ bar</button>
+    <button class="qb" id="qRep" title="Same as previous bar">%</button>
+    <button class="qb" id="qBack" aria-label="Delete last chord"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9l6 6M18 9l-6 6"/></svg></button>
+    <button class="qb" id="qKeys" aria-label="Full chord keypad">Keypad</button>
+    <span class="grow"></span>
+    <button class="qb" id="qMin" aria-label="Show fewer rows"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="qrow" id="qKey"></div>
+  <div class="qrow" id="qMore"></div>
+  <div class="qrow" id="qSong"></div>
+  <div class="qwrite">
+    <input id="qIn" placeholder="Write chords here with the Pencil — use | for next bar, e.g.  Dm7 G7 | Cmaj7 | %" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <button class="qb" id="qGo" style="height:58px;background:var(--red);color:#fff">Add</button>
+  </div>
+</div>
 <div class="pad" id="pad" hidden>
   <div class="padtop">
     <strong id="padBar">Bar 1</strong>
@@ -396,12 +438,12 @@ const barCls=(b,i)=>`bar${i===cb?' cb':''}${b.rs?' rsb':''}${b.re?' reb':''}${b.
 function renderChart(){
   TSA=tsList();
   chart.innerHTML=song.bars.map((b,i)=>`<div class="${barCls(b,i)}" data-i="${i}" style="--nb:${nbOf(i)}"><canvas></canvas>${barInner(b,i)}</div>`).join('');
-  sizeCanvases();
+  sizeCanvases();if(tool==='quick'&&typeof qCursor==='function')qCursor();
 }
 function barEl(i){return chart.children[i]}
 function refreshBar(i){
   const el=barEl(i),b=song.bars[i];if(!el)return;
-  const keep=el.querySelector('canvas');renderChartBar(el,b,i);el.prepend(keep);fitBar(el);
+  const keep=el.querySelector('canvas');renderChartBar(el,b,i);el.prepend(keep);fitBar(el);if(i===cb&&tool==='quick'&&typeof qCursor==='function')qCursor();
 }
 function renderChartBar(el,b,i){
   el.className=barCls(b,i);el.style.setProperty('--nb',nbOf(i));el.innerHTML=barInner(b,i);
@@ -474,7 +516,7 @@ $('undoBtn').onclick=()=>{
   else if(u.t==='note'){song.bars[u.i].n=u.v;refreshBar(u.i)}
   if(u.t==='bar'){song.bars[u.i]=u.b;refreshBar(u.i)}
   if(u.t==='snap'||u.t==='bar')updatePad();
-  $('undoBtn').disabled=!undo.length;sideUI();touch();
+  $('undoBtn').disabled=!undo.length;sideUI();if(tool==='quick'){qRender();qCursor()}touch();
 };
 const snap=()=>pushUndo({t:'snap',bars:JSON.parse(JSON.stringify(song.bars))});
 const snapBar=i=>pushUndo({t:'bar',i,b:JSON.parse(JSON.stringify(song.bars[i]))});
@@ -483,10 +525,10 @@ const snapBar=i=>pushUndo({t:'bar',i,b:JSON.parse(JSON.stringify(song.bars[i]))}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function setTool(t){
   tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
-  bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
+  bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';$('qdock').hidden=t!=='quick';dockPad();if(t==='quick'){qRender();qCursor()}hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Write a chord on its beat with Apple Pencil — the iPad turns it into typed chords. You can also write 3/4, ||: or :|| in a bar. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='quick'?'Tap a bar (or a beat inside it) to move the red cursor, then tap chord buttons or write in the box below.':tool==='auto'?'Write a chord on its beat with Apple Pencil — the iPad turns it into typed chords. You can also write 3/4, ||: or :|| in a bar. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
@@ -618,7 +660,7 @@ $('dpal').onclick=e=>{const t=e.target.closest('button');if(!t)return;
 /* ---------- bar panel (left) ---------- */
 let cb=0;const SECS=['A','B','C','D','Intro','Verse','Chorus','Bridge','Solo','Outro','Coda'];
 $('sTs').innerHTML='<option value="">—</option>'+TSS.map(t=>`<option>${t}</option>`).join('');
-function setCB(i){if(i<0||i>=song.bars.length)return;const o=barEl(cb);if(o)o.classList.remove('cb');cb=i;const e=barEl(i);if(e)e.classList.add('cb');sideUI()}
+function setCB(i){if(i<0||i>=song.bars.length)return;if(i!==cb&&tool!=='quick')qbeat=0;const o=barEl(cb);if(o)o.classList.remove('cb');cb=i;const e=barEl(i);if(e)e.classList.add('cb');sideUI()}
 function sideUI(){
   if(cb>=song.bars.length)cb=0;const b=song.bars[cb];if(!b)return;$('sideBar').textContent='Bar '+(cb+1);
   $('sTs').value=b.ts||'';$('sTs').options[0].textContent=b.ts?'—':(TSA[cb]?TSA[cb].ts:'—');
@@ -636,8 +678,71 @@ $('sSec').onchange=()=>{const b=song.bars[cb],v=$('sSec').value;
 // tap a bar (finger, or Pencil outside Draw) to make it the current bar
 {let tp=null;$('sheet').addEventListener('pointerdown',e=>{tp={x:e.clientX,y:e.clientY,t:Date.now(),pt:e.pointerType}},true);
  $('sheet').addEventListener('pointerup',e=>{if(!tp)return;const q=tp;tp=null;if(Math.abs(e.clientX-q.x)+Math.abs(e.clientY-q.y)>10||Date.now()-q.t>600)return;if(tool==='draw'&&q.pt==='pen')return;
-   const i=[...chart.children].findIndex(el=>{const R=el.getBoundingClientRect();return e.clientX>=R.left&&e.clientX<=R.right&&e.clientY>=R.top-6&&e.clientY<=R.bottom+6});if(i>=0)setCB(i)},true)}
+   const i=[...chart.children].findIndex(el=>{const R=el.getBoundingClientRect();return e.clientX>=R.left&&e.clientX<=R.right&&e.clientY>=R.top-6&&e.clientY<=R.bottom+6});
+   if(i>=0){if(tool==='quick'){const R=chart.children[i].getBoundingClientRect();qbeat=Math.max(0,Math.min(nbOf(i)-1,Math.floor((e.clientX-R.left)/R.width*nbOf(i))))}setCB(i);if(tool==='quick')qCursor()}},true)}
 new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');bodyCls()}).observe(document.querySelector('.top'));
+
+/* ---------- Quick entry: chord buttons + one writing box ---------- */
+let qbeat=0,qsplit=false;
+try{qsplit=localStorage.getItem('scorepad.split')==='1'}catch(e){}
+function dockPad(){const d=$('qdock');$('main').style.paddingBottom=!d.hidden?d.offsetHeight+24+'px':''}
+new ResizeObserver(dockPad).observe($('qdock'));
+const toStore=d=>trChord(d.replace(/♯/g,'#').replace(/♭/g,'b').replace(/^([A-G][#b]?)-/,'$1m'),song.tr?(12-song.tr)%12:0,origFlats());
+function qCursor(){
+  document.querySelectorAll('.qcur').forEach(x=>x.remove());const el=barEl(cb);if(!el)return;
+  const n=nbOf(cb);qbeat=Math.min(qbeat,n-1);const c=document.createElement('span');c.className='qcur';c.style.left=`calc(${qbeat*100/n}% + 3px)`;el.appendChild(c);
+  $('qpos').innerHTML=`Bar ${cb+1}<small>Beat ${qbeat+1} of ${n}</small>`;$('qSplit').setAttribute('aria-pressed',qsplit);
+  if(tool==='quick'){const R=el.getBoundingClientRect(),M=$('main').getBoundingClientRect(),dt=$('qdock').getBoundingClientRect().top;
+    if(R.bottom>dt-16)$('main').scrollBy({top:R.bottom-dt+60,behavior:'smooth'});else if(R.top<M.top+8)$('main').scrollBy({top:R.top-M.top-40,behavior:'smooth'})}
+}
+function ensureBar(i){if(i>=song.bars.length){while(i>=song.bars.length)song.bars.push(...blank(4));renderChart()}}
+function qGoto(i,beat){ensureBar(i);qbeat=beat||0;setCB(i);qCursor()}
+function qAdvance(){const n=nbOf(cb),half=Math.floor(n/2);if(qsplit&&n>=2&&qbeat<half)qbeat=half;else{qGoto(cb+1,0);return}qCursor()}
+function qPut(disp){
+  const i=cb,b=song.bars[i],n=nbOf(i);snapBar(i);setBeat(b,n,qbeat,toStore(disp));refreshBar(i);touch();qAdvance();qRender();
+}
+function chordBtn(sym,alt){return `<button class="qc${alt?' alt':''}" data-q="${esc(sym)}">${fmtChord(sym)}</button>`}
+function qRender(){
+  const k=keyPc(song.key),pc=(k.pc+song.tr+12)%12,fl=useFlats(),N=(o,q)=>nm(pc+o,fl)+q;
+  const main=k.minor?[[0,'m7'],[2,'m7b5'],[3,'maj7'],[5,'m7'],[7,'7'],[8,'maj7'],[10,'7']]:[[0,'maj7'],[2,'m7'],[4,'m7'],[5,'maj7'],[7,'7'],[9,'m7'],[11,'m7b5']];
+  const more=k.minor?[[0,'m'],[5,'m'],[7,''],[7,'7b9'],[3,''],[8,''],[10,''],[0,'m6'],[0,'7'],[5,'7'],[1,'7'],[2,'7']]:[[0,''],[5,''],[7,''],[9,'m'],[2,'m'],[4,'m'],[2,'7'],[4,'7'],[9,'7'],[0,'7'],[10,'7'],[5,'m'],[7,'sus4'],[0,'6']];
+  $('qKey').innerHTML='<span>Key of '+esc(shownKey())+'</span>'+main.map(([o,q])=>chordBtn(N(o,q))).join('');
+  $('qMore').innerHTML='<span>More</span>'+more.map(([o,q])=>chordBtn(N(o,q),1)).join('');
+  const seen=[];song.bars.forEach(b=>b.c.forEach(c=>{const d=trChord(c,song.tr,fl);if(!seen.includes(d))seen.push(d)}));
+  $('qSong').innerHTML=seen.length?'<span>In this song</span>'+seen.slice(0,24).map(x=>chordBtn(x,1)).join(''):'';$('qSong').hidden=!seen.length;
+}
+$('qdock').addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(t)qPut(t.dataset.q)});
+$('qPrev').onclick=()=>{if(cb>0)qGoto(cb-1,0)};
+$('qNext').onclick=()=>qGoto(cb+1,0);
+$('qSplit').onclick=()=>{qsplit=!qsplit;try{localStorage.setItem('scorepad.split',qsplit?'1':'0')}catch(e){}qCursor()};
+$('qRep').onclick=()=>{if(cb<1){toast('No previous bar to repeat');return}const p=song.bars[cb-1],b=song.bars[cb];snapBar(cb);const n=nbOf(cb-1);norm(p,n);b.c=p.c.slice();b.p=(p.p||[]).slice();refreshBar(cb);touch();qGoto(cb+1,0);qRender()};
+$('qBack').onclick=()=>{
+  let i=cb,b=song.bars[i],L=norm(b,nbOf(i)).filter(x=>x.pos<qbeat||(x.pos===qbeat));
+  if(!L.length&&i>0){i=i-1;b=song.bars[i];L=norm(b,nbOf(i))}
+  if(!L.length){qGoto(i,0);return}const last=L[L.length-1];snapBar(i);setBeat(b,nbOf(i),last.pos,null);refreshBar(i);touch();qGoto(i,last.pos);qRender()};
+$('qKeys').onclick=()=>{setTool('type');select(cb)};
+$('qMin').onclick=()=>{const d=$('qdock');d.classList.toggle('min');$('qMin').style.transform=d.classList.contains('min')?'rotate(180deg)':''};
+// one writing box for the whole song
+let qT;
+function qCommit(){
+  clearTimeout(qT);let v=$('qIn').value.trim();if(!v)return;
+  v=v.replace(/[△Δ∆]/g,'maj').replace(/[−–—]/g,'-').replace(/♭/g,'b').replace(/♯/g,'#').replace(/[øØ]/g,'m7b5').replace(/[°º]/g,'dim');
+  const groups=v.split(/\s*(?:\|+|(?:^|\s)[lI1](?=\s|$))\s*/).map(g=>g.trim()).filter((g,k,a)=>g||k<a.length-1);
+  const plan=[];for(const g of groups){if(!g){continue}if(/^%$/.test(g)){plan.push('%');continue}const t=scribbleTokens(g).filter(x=>x!=='%');const bad=t.find(x=>!parseChord(x));if(bad){toast(`Couldn’t read “${bad}” — fix it in the box`);$('qIn').classList.add('bad');return}plan.push(t)}
+  if(!plan.length)return;snap();
+  let i=cb,beat=qbeat;
+  plan.forEach((g,gi)=>{ensureBar(i);const b=song.bars[i],n=nbOf(i);
+    if(g==='%'){if(i>0){const p=song.bars[i-1];norm(p,nbOf(i-1));b.c=p.c.slice();b.p=(p.p||[]).slice()}}
+    else{if(g.length>n-beat){g=g.slice(0,n-beat)}
+      const pos=beat===0?defPos(g.length,n):g.map((_,j)=>beat+j);
+      norm(b,n).filter(x=>x.pos>=beat).forEach(x=>setBeat(b,n,x.pos,null));
+      g.forEach((t,j)=>setBeat(b,n,pos[j],toStore(t)))}
+    i++;beat=0});
+  $('qIn').value='';$('qIn').classList.remove('bad');renderChart();touch();qGoto(i,0);qRender();
+}
+$('qIn').addEventListener('input',()=>{$('qIn').classList.remove('bad');clearTimeout(qT);qT=setTimeout(qCommit,2200)});
+$('qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qCommit()}});
+$('qGo').onclick=qCommit;
 
 /* ---------- chord keypad ---------- */
 const ROOTS=['C','D','E','F','G','A','B'],QUALS=[['maj',''],['m','m'],['7','7'],['Δ7','maj7'],['m7','m7'],['ø7','m7b5'],['o7','dim7'],['6','6'],['m6','m6'],['9','9'],['13','13'],['sus4','sus4'],['7sus4','7sus4'],['7♭9','7b9'],['7♯9','7#9'],['alt','7alt'],['+','aug'],['m(Δ7)','mmaj7']];
@@ -715,9 +820,9 @@ $('timeSel').innerHTML=TSS.map(t=>`<option>${t}</option>`).join('');
 function loadSong(){
   undo=[];$('undoBtn').disabled=true;closePad();
   $('title').value=song.title;$('comp').value=song.comp||'';$('keySel').value=song.key;
-  $('timeSel').value=songTS();renderTransport();cb=0;renderChart();sideUI();hint();
+  $('timeSel').value=songTS();renderTransport();cb=0;qbeat=0;renderChart();sideUI();if(tool==='quick'){qRender();qCursor()}hint();
 }
-function renderTransport(){
+function renderTransport(){if(typeof qRender==='function'&&tool==='quick'){try{qRender()}catch(e){}}
   $('keyVal').textContent=shownKey().replace(/^([A-G])b/,'$1♭').replace('#','♯')+(song.tr?' ('+(song.tr>0?'+':'')+song.tr+')':'');
   const inked=song.bars.some(b=>b.ink.length);
   $('note').hidden=!(song.tr&&inked);
@@ -820,7 +925,7 @@ function chartPicture(){
 window.addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
-applySet();palMarks();loadSong();setTool('auto');
+applySet();palMarks();loadSong();setTool('quick');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
