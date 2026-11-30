@@ -242,6 +242,7 @@ body.t-type .bar{cursor:pointer}
   <hr>
   <button data-m="addrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add 4 bars</button>
   <button data-m="delrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Remove last 4 bars</button>
+  <button data-m="hwsend"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Send my handwriting to Claude (for tuning)</button>
   <button data-m="teach"><svg viewBox="0 0 24 24"><path d="M3 20l3-1 8-8-2-2-8 8-1 3z"/><path d="M15 4l5 5M14 14h7M17.5 10.5v7"/></svg>Teach ScorePad my handwriting</button>
   <button data-m="clearink"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear all handwriting</button>
   <hr>
@@ -760,6 +761,7 @@ new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',docume
 const HW_CORE=[['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['G','G'],['b','♭ flat'],['#','♯ sharp'],['m','m (minor)'],['Δ','Δ (maj)'],['ø','ø (half-dim)'],['o','o (dim)'],['+','+ (aug)'],['/','/ (slash)'],['%','% (repeat bar)'],['sus','sus (write the word)'],['add','add (write the word)'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['9','9']];
 const HW_EXTRA=[['-','– (minor)']];
 const isWord=x=>x.length>1&&x!=='Δ';
+let hwLog=[];try{hwLog=JSON.parse(localStorage.getItem('scorepad.hwlog')||'[]')}catch(e){}
 const HW_N=32;let hw={s:{}},hwT=null,failed=new WeakSet(),pend=[],pendSet=new Set(),recT;
 try{const o=JSON.parse(localStorage.getItem('scorepad.hw')||'null');if(o&&o.s)hw=o}catch(e){}
 const hwSave=()=>{try{localStorage.setItem('scorepad.hw',JSON.stringify(hw))}catch(e){toast('Couldn’t save handwriting samples')}hwT=null};
@@ -827,7 +829,8 @@ function recognizePending(){
     pendSet.clear();if(!st.length)return;
     const hs=st.map(s=>s.y1-s.y0).sort((a,c)=>a-c),Hm=Math.max(16,hs[Math.floor(hs.length*.75)]);
     const touched=new Set(),snapped=new Set();
-    readBar(st,Hm).forEach(c=>{
+    const __read=readBar(st,Hm);try{hwLog.push({t:Date.now(),Hm:Math.round(Hm),st:st.map(q=>q.p.map(Math.round)),read:__read.map(c=>(c.t||'')+(c.unsure?'?':''))});if(hwLog.length>60)hwLog.splice(0,hwLog.length-60);localStorage.setItem('scorepad.hwlog',JSON.stringify(hwLog))}catch(e){}
+    __read.forEach(c=>{
       if(c.unsure){c.strokes.forEach(x=>{failed.add(x.s);touched.add(x.i)});return}
       // which bar and beat: where the chord starts
       let bi=bars[0];for(const i of bars){const R=barEl(i).getBoundingClientRect();if(c.x0+R0.left>=R.left-4)bi=i}
@@ -841,18 +844,18 @@ function recognizePending(){
 // trainer
 function hwTrainer(){
   const all=HW_CORE.concat(HW_EXTRA);let curK=null,strokes=[],live=null,autoT;
-  openDlg(`<div class="hwbox"><h2>Teach ScorePad your handwriting</h2><p>Write each symbol the way you write chords — twice each is enough. Green = done. Tap any symbol to add more samples. Write “sus” and “add” as whole words, the way you write them in chords.</p>
+  openDlg(`<div class="hwbox"><h2>Teach ScorePad your handwriting</h2><p>Write each symbol the way you write chords — 3 times each works best; more samples = better reading. Green = done. Tap any symbol to add more samples. Write “sus” and “add” as whole words, the way you write them in chords.</p>
   <div class="hwgrid" id="hwg"></div>
   <div class="hwpad"><div class="hwtarget" id="hwt">–<small>tap Start</small></div><canvas id="hwc" width="520" height="520"></canvas>
   <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" id="hwNext">Start</button><button class="btn" id="hwClr">Clear</button><button class="btn" id="hwSkip">Skip</button></div></div>
   <div class="acts"><button class="btn" id="hwReset">Start over</button><span class="grow"></span><button class="btn primary" id="hwDone">Done</button></div></div>`);
   const cv=$('hwc'),g=cv.getContext('2d');
-  const grid=()=>{$('hwg').innerHTML=all.map(([k,l],ix)=>`<button class="hwk${(hw.s[k]||[]).length>=2?' ok':''}${k===curK?' cur':''}" data-k="${esc(k)}" title="${esc(l)}">${esc(HW_LBL(k))}<small>${(hw.s[k]||[]).length}</small>${ix===HW_CORE.length?'':''}</button>`).join('')};
+  const grid=()=>{$('hwg').innerHTML=all.map(([k,l],ix)=>`<button class="hwk${(hw.s[k]||[]).length>=3?' ok':''}${k===curK?' cur':''}" data-k="${esc(k)}" title="${esc(l)}">${esc(HW_LBL(k))}<small>${(hw.s[k]||[]).length}</small>${ix===HW_CORE.length?'':''}</button>`).join('')};
   const clear=()=>{strokes=[];g.fillStyle='#fff';g.fillRect(0,0,520,520);g.strokeStyle='#e6e6e6';g.lineWidth=2;g.beginPath();g.moveTo(20,390);g.lineTo(500,390);g.stroke()};
   const show=k=>{curK=k;const l=(all.find(x=>x[0]===k)||[k,k])[1];$('hwt').innerHTML=`${esc(k==='b'?'♭':k==='#'?'♯':k)}<small>${esc(l)} · ${(hw.s[k]||[]).length} saved</small>`;$('hwNext').textContent='Save';clear();grid()};
-  const nextTodo=()=>{const t=all.slice(0,HW_CORE.length).find(([k])=>(hw.s[k]||[]).length<2);return t?t[0]:null};
+  const nextTodo=()=>{const t=all.slice(0,HW_CORE.length).find(([k])=>(hw.s[k]||[]).length<3);return t?t[0]:null};
   const save=()=>{if(!curK||!strokes.length)return false;(hw.s[curK]=hw.s[curK]||[]).push(strokes.map(s=>s.map(Math.round)));hwC=null;hwSave();return true};
-  const advance=()=>{const had=curK;if(save()){const n=(hw.s[had]||[]).length;if(n<2){show(had);return}}const t=nextTodo();if(t)show(t);else{curK=null;$('hwt').innerHTML='✓<small>All core symbols done</small>';$('hwNext').textContent='Start';clear();grid()}};
+  const advance=()=>{const had=curK;if(save()){const n=(hw.s[had]||[]).length;if(n<3){show(had);return}}const t=nextTodo();if(t)show(t);else{curK=null;$('hwt').innerHTML='✓<small>All core symbols done</small>';$('hwNext').textContent='Start';clear();grid()}};
   cv.onpointerdown=e=>{if(!curK){toast('Tap Start or a symbol first');return}e.preventDefault();cv.setPointerCapture(e.pointerId);clearTimeout(autoT);const R=cv.getBoundingClientRect(),f=520/R.width;live=[(e.clientX-R.left)*f,(e.clientY-R.top)*f];strokes.push(live)};
   cv.onpointermove=e=>{if(!live)return;const R=cv.getBoundingClientRect(),f=520/R.width,L=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of (L.length?L:[e])){const x=(ev.clientX-R.left)*f,y=(ev.clientY-R.top)*f;g.strokeStyle='#111';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(live[live.length-2],live[live.length-1]);g.lineTo(x,y);g.stroke();live.push(x,y)}};
@@ -965,6 +968,10 @@ document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#
 $('menu').onclick=e=>{
   const t=e.target.closest('[data-m]');if(!t)return;const m=t.dataset.m;$('menu').hidden=true;
   if(m==='teach')hwTrainer();
+  if(m==='hwsend'){const data=JSON.stringify({scorepadHandwriting:1,when:new Date().toISOString(),screen:[innerWidth,innerHeight],samples:hw.s,log:hwLog});
+    openDlg(`<h2>Send your handwriting to Claude</h2><p>This file has your taught symbols and your last ${hwLog.length} written chords with what ScorePad read. Save it, then attach it in the Claude chat and say what you meant to write.</p><div class="acts" style="justify-content:flex-start"><button class="btn primary" id="hwDl">Save file</button><button class="btn" id="hwCp">Copy instead</button><span class="grow"></span><button class="btn" data-close>Close</button></div>`);
+    $('hwDl').onclick=()=>{download('scorepad-handwriting.json',new Blob([data],{type:'application/json'}));toast('Saved — find it in Files › Downloads')};
+    $('hwCp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(data):Promise.reject()).then(()=>toast('Copied — paste it into the Claude chat')).catch(()=>toast('Couldn’t copy — use Save file'))}}
   if(m==='finger'){finger=!finger;$('fingerLbl').textContent='Draw with finger: '+(finger?'on':'off');setTool(tool==='type'?'draw':tool)}
   if(m==='addrow')$('addRow').onclick();
   if(m==='delrow'){if(song.bars.length<=4)return;const last=song.bars.slice(-4);const go=()=>{snap();song.bars.splice(-4);if(sel>=song.bars.length)closePad();renderChart();touch()};
