@@ -439,6 +439,7 @@ function fitBar(el){
   let st=sp.map(x=>x.offsetLeft),w=sp.map(x=>x.offsetWidth);
   const tot=w.reduce((a,c)=>a+c,0)+gap*(sp.length-1),av=W-Math.min(spad,st[0])-ep;
   if(tot>av){const base=parseFloat(getComputedStyle(ch).fontSize);ch.style.fontSize=Math.max(15,Math.floor(base*av/tot))+'px';w=sp.map(x=>x.offsetWidth);st=sp.map(x=>x.offsetLeft)}
+  if(sp.length===1&&sp[0].dataset.b==='0'){const x0=Math.max(st[0],(W-w[0])/2);sp[0].style.left=(x0-ml)+'px';return}
   const xs=layoutRow(st,w,W,Math.min(spad,st[0]),ep,gap);
   sp.forEach((x,k)=>{if(Math.abs(xs[k]-st[k])>.5)x.style.left=(xs[k]-ml)+'px'});
 }
@@ -520,7 +521,7 @@ function setTool(t){
   bodyCls();if(t!=='type')closePad();$('dpal').hidden=t!=='draw';hint();
 }
 function hint(){
-  $('hint').textContent=tool==='auto'?'Write chords in the bars with Apple Pencil, as fast as you like. When you pause they turn into typed chords on the beat where you wrote them. Red ink = not sure: add to it, or erase it and write again. Drag a chord to move it, tap to edit.':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
+  $('hint').textContent=tool==='auto'?'Write chords in the bars with Apple Pencil, as fast as you like. When you pause they turn into typed chords on the beat where you wrote them. Red ink = not sure: add to it, or erase it and write again. Drag a chord to move it, tap to edit, double-tap to delete.':tool==='text'?'Tap under any bar and write a message — with the Pencil or the keyboard.':tool==='draw'?'Write or draw anywhere with the Pencil — including a handwritten title in Greek. Pick a colour, a highlighter or the eraser above. Fingers scroll.':tool==='auto'?'Write a chord in a bar with Apple Pencil — the iPad turns it into typed chords. (Needs Scribble: iPad Settings › Apple Pencil › Scribble.)':tool==='type'?'Tap a bar to type chords on each beat, and set time signatures, repeats and endings.':tool==='erase'?'Rub out any handwriting with the Pencil.':
     'Write chords in any bar with Apple Pencil — fingers scroll. Use Type to add printed chords that can transpose.';
 }
 chart.addEventListener('click',e=>{if(tool!=='type')return;const b=e.target.closest('.bar');if(b)select(+b.dataset.i)});
@@ -630,7 +631,7 @@ cw.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.cont
 cw.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('rw')){rwHandle(e.target,true);const t=e.target;t.value='';t._pv='';t._pc=0;t._ws={};lastPut=null}});
 
 // --- drag a typed chord to another beat (Pencil or finger); tap it to edit; drag it out of the bar to delete ---
-let dg=null;
+let dg=null,lastTap=null;
 chart.addEventListener('pointerdown',e=>{
   if(tool!=='auto')return;const sp=e.target.closest('.ch>span');if(!sp)return;
   e.preventDefault();e.stopPropagation();const bar=sp.closest('.bar');
@@ -650,7 +651,10 @@ const dgEnd=e=>{
   if(!dg||e.pointerId!==dg.id)return;const d=dg;dg=null;d.bar.classList.remove('del');if(d.tg)d.tg.remove();
   if(d.sp.dataset.rep){const b=song.bars[d.i];snapBar(d.i);b.rep=false;refreshBar(d.i);touch();toast('Repeat sign removed — Undo brings it back');return}
   const b=song.bars[d.i],n=nbOf(d.i),L=norm(b,n),me=L.find(x=>x.pos===d.from);if(!me){refreshBar(d.i);return}
-  if(!d.moved){chordEdit(d.i,d.from);return}
+  if(!d.moved){const now=Date.now();
+    if(lastTap&&lastTap.i===d.i&&lastTap.pos===d.from&&now-lastTap.t<380){clearTimeout(lastTap.timer);lastTap=null;snapBar(d.i);setBeat(b,n,d.from,null);refreshBar(d.i);touch();toast('Chord deleted — Undo brings it back');return}
+    if(lastTap)clearTimeout(lastTap.timer);
+    lastTap={i:d.i,pos:d.from,t:now,timer:setTimeout(()=>{lastTap=null;chordEdit(d.i,d.from)},390)};return}
   const out=e.type==='pointerup'&&Math.abs(e.clientY-(d.R.top+d.R.height/2))>d.R.height*0.9;
   snapBar(d.i);
   if(out){setBeat(b,n,d.from,null);toast('Chord removed — Undo brings it back')}
@@ -1047,7 +1051,7 @@ function chartPicture(){
     let sz=56*set.size;const lead=pos=>pos===0&&tsOn?58*set.size+(b.rs?16:0):(pos===0&&b.rs?26:10);
     let ws=parts.map(P=>meas(P,sz).reduce((a,c)=>a+c,0));const sp0=Lc.length?lead(Lc[0].pos):10,tot=ws.reduce((a,c)=>a+c,0)+8*(ws.length-1);
     if(tot>cw-sp0-8){sz*=Math.max(.45,(cw-sp0-8)/tot);ws=parts.map(P=>meas(P,sz).reduce((a,c)=>a+c,0))}
-    const xs=layoutRow(Lc.map(({pos})=>cw*pos/nb+lead(pos)),ws,cw,sp0,8,8),cy=y+ch/2+sz*.35;
+    const xs=layoutRow(Lc.map(({pos})=>cw*pos/nb+lead(pos)),ws,cw,sp0,8,8),cy=y+ch/2+sz*.35;if(Lc.length===1&&Lc[0].pos===0)xs[0]=Math.max(sp0,(cw-ws[0])/2);
     parts.forEach((P,k)=>{const [w1,w2]=meas(P,sz);let sx=x+xs[k];g.textAlign='left';
       g.font=bw+sz+'px '+hand;g.fillText(P.root,sx,cy);sx+=w1;g.font=bw+sz*.6+'px '+hand;g.fillText(P.q,sx,cy-sz*.38);sx+=w2;g.font=bw+sz*.72+'px '+hand;g.fillText(P.bs,sx,cy)});
   });
