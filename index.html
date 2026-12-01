@@ -439,7 +439,7 @@ function fitBar(el){
   let st=sp.map(x=>x.offsetLeft),w=sp.map(x=>x.offsetWidth);
   const tot=w.reduce((a,c)=>a+c,0)+gap*(sp.length-1),av=W-Math.min(spad,st[0])-ep;
   if(tot>av){const base=parseFloat(getComputedStyle(ch).fontSize);ch.style.fontSize=Math.max(15,Math.floor(base*av/tot))+'px';w=sp.map(x=>x.offsetWidth);st=sp.map(x=>x.offsetLeft)}
-  if(sp.length===1&&sp[0].dataset.b==='0'){const x0=Math.max(st[0],(W-w[0])/2);sp[0].style.left=(x0-ml)+'px';return}
+  if(sp.length===1){const tg=el.querySelector('.tsg'),lead=tg?tg.offsetLeft+tg.offsetWidth+6:(el.querySelector('.dots.s')?16:6);const x0=Math.max(lead,(W-w[0])/2);sp[0].style.left=(x0-ml)+'px';return}
   const xs=layoutRow(st,w,W,Math.min(spad,st[0]),ep,gap);
   sp.forEach((x,k)=>{if(Math.abs(xs[k]-st[k])>.5)x.style.left=(xs[k]-ml)+'px'});
 }
@@ -1051,7 +1051,7 @@ function chartPicture(){
     let sz=56*set.size;const lead=pos=>pos===0&&tsOn?58*set.size+(b.rs?16:0):(pos===0&&b.rs?26:10);
     let ws=parts.map(P=>meas(P,sz).reduce((a,c)=>a+c,0));const sp0=Lc.length?lead(Lc[0].pos):10,tot=ws.reduce((a,c)=>a+c,0)+8*(ws.length-1);
     if(tot>cw-sp0-8){sz*=Math.max(.45,(cw-sp0-8)/tot);ws=parts.map(P=>meas(P,sz).reduce((a,c)=>a+c,0))}
-    const xs=layoutRow(Lc.map(({pos})=>cw*pos/nb+lead(pos)),ws,cw,sp0,8,8),cy=y+ch/2+sz*.35;if(Lc.length===1&&Lc[0].pos===0)xs[0]=Math.max(sp0,(cw-ws[0])/2);
+    const xs=layoutRow(Lc.map(({pos})=>cw*pos/nb+lead(pos)),ws,cw,sp0,8,8),cy=y+ch/2+sz*.35;if(Lc.length===1)xs[0]=Math.max(lead(0),(cw-ws[0])/2);
     parts.forEach((P,k)=>{const [w1,w2]=meas(P,sz);let sx=x+xs[k];g.textAlign='left';
       g.font=bw+sz+'px '+hand;g.fillText(P.root,sx,cy);sx+=w1;g.font=bw+sz*.6+'px '+hand;g.fillText(P.q,sx,cy-sz*.38);sx+=w2;g.font=bw+sz*.72+'px '+hand;g.fillText(P.bs,sx,cy)});
   });
