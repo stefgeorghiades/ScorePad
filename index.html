@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ScorePad</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -41,8 +41,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .grow{flex:1}
 .conv{background:var(--red)!important;color:#fff}
 .menu{position:fixed;z-index:40;right:10px;top:58px;background:var(--paper);color:var(--ink);border:1px solid var(--faint);border-radius:14px;box-shadow:0 18px 50px #0004;padding:6px;min-width:240px}
-.menu button{display:flex;width:100%;min-height:44px;align-items:center;gap:10px;border:0;background:none;padding:0 12px;border-radius:9px;text-align:left}
-.menu button:hover{background:var(--faint)}
+.barsg{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}
+.barsg .btn{min-width:44px;justify-content:center;padding:0 10px}
+.barsg input{width:72px;height:44px;border:1px solid var(--faint);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center;font:700 18px -apple-system,system-ui,sans-serif}
+.zoom{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:12px;background:#ffffff12;color:var(--barInk)}
+.zoom input{width:150px;accent-color:var(--red);height:30px}
+.zoom span{font:700 13px -apple-system,system-ui,sans-serif;min-width:40px;text-align:right}
+@media (max-width:1180px){.brand{display:none}#clrAll .lbtxt{display:none}.zoom input{width:110px}}
+@media (max-width:900px){.zoom span{display:none}.zoom input{width:80px}}
+.menu>button{display:flex;width:100%;min-height:44px;align-items:center;gap:10px;border:0;background:none;padding:0 12px;border-radius:9px;text-align:left}
+.menu>button:hover{background:var(--faint)}
 .menu hr{border:0;border-top:1px solid var(--faint);margin:4px 6px}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(3vw,12px) 40px}
 body.side main{padding-left:calc(96px + max(2vw,10px))}
@@ -68,7 +76,7 @@ body.side .sidep{display:flex}
 .note{max-width:1180px;margin:0 auto 12px;background:var(--redSoft);border-radius:10px;padding:8px 12px;font-size:15px}
 .chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(34px,4vw,44px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bar{position:relative;height:calc(clamp(74px,11.5vw,130px)*var(--bhs));border-left:2px solid var(--line)}
-.bar:nth-child(4n){border-right:2px solid var(--line)}
+.bar:nth-child(4n),.bar:last-child{border-right:2px solid var(--line)}
 .bar.rsb{border-left:5px solid var(--line)}
 .bar.reb{border-right:5px solid var(--line)}
 .bar.fin{border-right:6px double var(--line)}
@@ -123,9 +131,9 @@ body.t-text .nt:focus{border-bottom-color:var(--red);background:var(--redSoft)}
 #hwc{width:260px;height:260px;border-radius:14px;background:#fff;touch-action:none;border:2px solid var(--faint)}
 .dsep{width:1px;height:28px;background:#ffffff30;margin:0 4px}
 .dpal .ib[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
-.mrow{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px}
-.mrow span{flex:1}
-.mrow .ib{color:var(--ink);border:1px solid var(--faint);min-width:40px;height:40px}
+.mrow{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 8px 0 12px}
+.mrow>span{flex:1;white-space:nowrap}
+.mrow .ib{flex:none;min-width:64px;height:38px;border:1px solid var(--faint);border-radius:19px;background:var(--bg);color:var(--ink);font-weight:700;padding:0 14px}
 .mrow b{min-width:48px;text-align:center}
 .ib.on{background:var(--ink)!important;color:var(--paper)!important}
 .ch sup{font-size:.6em;vertical-align:.55em;margin-left:1px}
@@ -229,10 +237,10 @@ body.t-type .bar{cursor:pointer}
     <button class="ib" id="dEr" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/></svg><span class="lbtxt">Eraser</span></button>
     <button class="ib" id="dClr"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbtxt">Clear drawing</span></button>
   </div>
+  <label class="zoom" title="Zoom the chart"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg><input type="range" id="zoomR" min="60" max="220" step="5" aria-label="Zoom the chart"><span id="zoomV">100%</span></label>
   <button class="ib" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </header>
 <div class="menu" id="menu" hidden>
-  <div class="mrow"><span>Chord size</span><button class="ib" data-s="-1" aria-label="Smaller">A−</button><b id="sizeVal">100%</b><button class="ib" data-s="1" aria-label="Bigger">A+</button></div>
   <div class="mrow"><span>Bar panel on the left</span><button class="ib" id="sideBtn" aria-pressed="true">On</button></div>
   <div class="mrow"><span>Dark paper</span><button class="ib" id="darkBtn" aria-pressed="false">Off</button></div>
   <div class="mrow"><span>Beat marks in bars</span><button class="ib" id="guideBtn" aria-pressed="true">On</button></div>
@@ -281,7 +289,7 @@ body.t-type .bar{cursor:pointer}
   </div>
   <div class="under">
     <span id="hint"></span>
-    <button class="btn" id="addRow"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add 4 bars</button>
+    <span class="barsg"><span>Bars</span><button class="btn" id="barMinus" aria-label="One bar less"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="barCount" type="number" inputmode="numeric" min="1" max="400" aria-label="Number of bars"><button class="btn" id="barPlus" aria-label="One bar more"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn" id="addRow">+ 4</button></span>
   </div>
 </main>
 
@@ -413,7 +421,7 @@ function barInner(b,i){
 }
 const barCls=(b,i)=>`bar${i===cb?' cb':''}${b.rs?' rsb':''}${b.re?' reb':''}${b.dbl?' dbl':''}${b.fin?' fin':''}${i===sel?' sel':''}`;
 function renderChart(){
-  TSA=tsList();
+  TSA=tsList();if($('barCount')&&document.activeElement!==$('barCount'))$('barCount').value=song.bars.length;
   chart.innerHTML=song.bars.map((b,i)=>`<div class="${barCls(b,i)}" data-i="${i}" style="--nb:${nbOf(i)}"><canvas></canvas>${barInner(b,i)}</div>`).join('');
   sizeCanvases();
 }
@@ -532,18 +540,24 @@ try{const o=JSON.parse(localStorage.getItem('scorepad.settings')||'{}');Object.a
 function bodyCls(){document.body.className=`t-${tool}${finger?' fd':''}${set.bold?' bold':''}${set.guides!==false?' guides':''}${set.side!==false&&innerWidth>=700?' side':''}`}
 function applySet(){
   const r=document.documentElement.style;r.setProperty('--chs',set.size);r.setProperty('--bhs',Math.max(1,set.size*.85));
-  $('sizeVal').textContent=Math.round(set.size*100)+'%';$('boldBtn').classList.toggle('on',set.bold);$('boldBtn').setAttribute('aria-pressed',set.bold);$('guideBtn').textContent=set.guides!==false?'On':'Off';$('guideBtn').classList.toggle('on',set.guides!==false);
+  $('zoomR').value=Math.round(set.size*100);$('zoomV').textContent=Math.round(set.size*100)+'%';$('boldBtn').classList.toggle('on',set.bold);$('boldBtn').setAttribute('aria-pressed',set.bold);$('guideBtn').textContent=set.guides!==false?'On':'Off';$('guideBtn').classList.toggle('on',set.guides!==false);
   $('sideBtn').textContent=set.side!==false?'On':'Off';$('sideBtn').classList.toggle('on',set.side!==false);$('darkBtn').textContent=set.dark?'On':'Off';$('darkBtn').classList.toggle('on',!!set.dark);
   document.documentElement.dataset.theme=set.dark?'dark':'light';bodyCls();if(chart.children.length){sizeCanvases()}
   try{localStorage.setItem('scorepad.settings',JSON.stringify(set))}catch(e){}
 }
 $('menu').addEventListener('click',e=>{
-  const sb=e.target.closest('[data-s]');if(sb){e.stopPropagation();let k=SIZES.findIndex(v=>Math.abs(v-set.size)<.01);if(k<0)k=1;k=Math.max(0,Math.min(SIZES.length-1,k+ +sb.dataset.s));set.size=SIZES[k];applySet()}
   if(e.target.closest('#boldBtn')){e.stopPropagation();set.bold=!set.bold;applySet()}
   if(e.target.closest('#guideBtn')){e.stopPropagation();set.guides=set.guides===false;applySet()}
   if(e.target.closest('#sideBtn')){e.stopPropagation();set.side=set.side===false;applySet()}
   if(e.target.closest('#darkBtn')){e.stopPropagation();set.dark=!set.dark;applySet()}
 },true);
+
+// zoom: slider + pinch on the chart (the toolbar and menus stay the same size)
+{let zr=0;const setZoom=v=>{set.size=Math.max(.6,Math.min(2.2,Math.round(v*100)/100));cancelAnimationFrame(zr);zr=requestAnimationFrame(applySet)};
+ $('zoomR').addEventListener('input',()=>setZoom($('zoomR').value/100));
+ let z0=1;document.addEventListener('gesturestart',e=>{e.preventDefault();z0=set.size},{passive:false});
+ document.addEventListener('gesturechange',e=>{e.preventDefault();if(e.target.closest&&e.target.closest('#main'))setZoom(z0*e.scale)},{passive:false});
+ document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});}
 
 /* ---------- Auto: Pencil handwriting -> typed chords (iPad Scribble, on-device) ---------- */
 function scribbleTokens(raw){
@@ -964,7 +978,18 @@ $('keySel').onchange=()=>{song.key=$('keySel').value;renderTransport();renderCha
 $('timeSel').onchange=()=>{song.ts=$('timeSel').value;song.time=SLOTS[song.ts]===3?3:4;renderChart();touch()};
 function transpose(d){song.tr=((song.tr+d+17)%12)-5;renderTransport();renderChart();updatePad();touch()}
 $('kDown').onclick=()=>transpose(-1);$('kUp').onclick=()=>transpose(1);
-$('addRow').onclick=()=>{song.bars.push(...blank(4));renderChart();touch();chart.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};
+function setBars(n){
+  n=Math.max(1,Math.min(400,Math.round(+n||0)));const len=song.bars.length;if(!n||n===len){$('barCount').value=len;return}
+  const go=()=>{if(n>len)song.bars.push(...blank(n-len));else{snap();song.bars.splice(n);if(sel>=n)closePad();if(cb>=n)cb=n-1}
+    renderChart();sideUI();touch();$('barCount').value=song.bars.length;if(n>len)chart.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  if(n<len&&song.bars.slice(n).some(b=>b.c.length||b.ink.length||b.n||b.rep))confirmDlg(`Remove bars ${n+1}–${len}?`,'Some of them have chords, handwriting or messages. Undo brings them back.','Remove',go,);
+  else go();
+}
+$('addRow').onclick=()=>setBars(song.bars.length+4);
+$('barPlus').onclick=()=>setBars(song.bars.length+1);
+$('barMinus').onclick=()=>setBars(song.bars.length-1);
+$('barCount').addEventListener('change',()=>setBars($('barCount').value));
+$('barCount').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 
 /* ---------- menu ---------- */
 $('moreBtn').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
